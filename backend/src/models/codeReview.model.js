@@ -13,11 +13,11 @@ const codeRiviewSchema=new mongoose.Schema(
     review:{
         type:String //Ai response give here
     },
-    status:{
-        type:String,
-        enum:["Pending","Reviewed"],
-        default:["Pending"]
-    },
+status: {
+    type: String,
+    enum: ["pending", "reviewed"],  
+    default: "pending",
+},
 },
 {timestamp:true}   //adds createdAt and updatedAt automatically
 );
