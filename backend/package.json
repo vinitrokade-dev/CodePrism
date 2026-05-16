@@ -13,9 +13,11 @@
   "license": "ISC",
   "dependencies": {
     "@google/genai": "^1.51.0",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "groq-sdk": "^1.1.2"
+    "groq-sdk": "^1.1.2",
+    "salt": "^0.5.5"
   }
 }
