@@ -19,6 +19,8 @@
     "express": "^5.2.1",
     "groq-sdk": "^1.1.2",
     "jsonwebtoken": "^9.0.3",
+    "router": "^2.2.0",
+    "routes": "^2.1.0",
     "salt": "^0.5.5"
   }
 }
