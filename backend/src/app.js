@@ -13,5 +13,6 @@ app.get("/", (req, res) => {
 });
 
 app.use("/ai", aiRoutes);
+app.use("/auth",authRoute);
 
 export default app;
