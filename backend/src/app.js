@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import aiRoutes from "./routes/ai.routes.js";
-
+import authRoutes from "./routes/auth.routes.js"
 const app = express();
 
 app.use(cors());
@@ -13,6 +13,6 @@ app.get("/", (req, res) => {
 });
 
 app.use("/ai", aiRoutes);
-app.use("/auth",authRoute);
+app.use("/auth",authRoutes);
 
 export default app;
