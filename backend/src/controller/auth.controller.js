@@ -72,11 +72,11 @@ export const login=async(req,res)=>{
             message:"email and password are required"
         });
     }
-    const user=await user.findOne({email})
+    const user=await User.findOne({email})
     if(!user){
         return res.status(401).json({
             success:false,
-            message:"Enter the correct the eamil and password"
+            message:"Enter the correct the email and password"
         });
     }
     const isMatch=await user.comparePassword(password);
@@ -87,7 +87,7 @@ export const login=async(req,res)=>{
         })
     }
     const token=generateToken(user._id);
-    return res.status(201).json({
+    return res.status(200).json({
         success:true,
         message:"User login Successfull",
         token,
@@ -99,7 +99,7 @@ export const login=async(req,res)=>{
     });
     }catch(error){
         console.error("Login Error",error);
-        return res.status(501).json({
+        return res.status(500).json({
             success:false,
             message:"Server error"
         })
