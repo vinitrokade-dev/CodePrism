@@ -1,7 +1,7 @@
 import { generateContent } from "../service/ai.service.js";
 import fs from "fs";
 import path from "path";
-import CodeReview from "../models/codeReview.model.js"; // ← ADD THIS
+import CodeReview from "../models/codeReview.model.js"; //
 
 const outputDir = path.resolve("outputs");
 if (!fs.existsSync(outputDir)) {

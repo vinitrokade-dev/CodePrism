@@ -2,7 +2,9 @@ import express from "express";
 import cors from "cors";
 import aiRoutes from "./routes/ai.routes.js";
 import authRoutes from "./routes/auth.routes.js"
-const app = express();
+import { visualizeCode } from "./controller/visualize.controller.js";
+
+const app=express();
 
 app.use(cors());
 app.use(express.json());
@@ -14,5 +16,5 @@ app.get("/", (req, res) => {
 
 app.use("/ai", aiRoutes);
 app.use("/auth",authRoutes);
-
+app.use("/api",visualizeCode);
 export default app;
