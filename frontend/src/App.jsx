@@ -420,144 +420,787 @@ function VisualizerPage() {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [prevVars, setPrevVars] = useState({});
   const timerRef = useRef(null);
-  const ref = useRef(null);
-  const lines = code.split("\n").length;
+  const codeRef = useRef(null);
+  const stepListRef = useRef(null);
+  const codeLines = code.split("\n");
+  const totalLines = codeLines.length;
 
   const handleTab = (e) => {
     if (e.key !== "Tab") return;
     e.preventDefault();
     const s = e.target.selectionStart;
-    const nc = code.substring(0,s)+"  "+code.substring(e.target.selectionEnd);
+    const nc = code.substring(0, s) + "  " + code.substring(e.target.selectionEnd);
     setCode(nc);
-    setTimeout(() => { ref.current.selectionStart=ref.current.selectionEnd=s+2; },0);
+    setTimeout(() => {
+      codeRef.current.selectionStart = codeRef.current.selectionEnd = s + 2;
+    }, 0);
   };
 
-  const stopPlay = () => { setPlaying(false); clearInterval(timerRef.current); };
+  const stopPlay = () => {
+    setPlaying(false);
+    clearInterval(timerRef.current);
+  };
 
   const handleVisualize = async () => {
     if (!code.trim()) return;
-    stopPlay(); setSteps([]); setCur(-1); setPrevVars({}); setError(""); setLoading(true);
+    stopPlay();
+    setSteps([]);
+    setCur(-1);
+    setError("");
+    setLoading(true);
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(`${API}/api/visualize`, {
-        method:"POST",
-        headers:{"Content-Type":"application/json",...(token&&{Authorization:`Bearer ${token}`})},
-        body:JSON.stringify({ code,language:lang }),
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: JSON.stringify({ code, language: lang }),
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.message);
       setSteps(data.steps);
       setCur(0);
     } catch (err) {
-      setError(err.message||"Failed to connect. Make sure backend is running.");
-    } finally { setLoading(false); }
+      setError(err.message || "Failed to connect. Make sure backend is running.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const goTo = (i) => {
-    if (i<0||i>=steps.length) return;
-    setPrevVars(steps[Math.max(0,i-1)]?.variables||{});
+    if (i < 0 || i >= steps.length) return;
     setCur(i);
   };
 
   const togglePlay = () => {
     if (playing) { stopPlay(); return; }
-    if (cur>=steps.length-1) goTo(0);
+    if (cur >= steps.length - 1) goTo(0);
     setPlaying(true);
     timerRef.current = setInterval(() => {
-      setCur(prev => { if (prev>=steps.length-1){stopPlay();return prev;} return prev+1; });
-    }, 800);
+      setCur((prev) => {
+        if (prev >= steps.length - 1) { stopPlay(); return prev; }
+        return prev + 1;
+      });
+    }, 900);
   };
 
   useEffect(() => () => clearInterval(timerRef.current), []);
 
-  const s = steps[cur];
-  const outputs = steps.slice(0,cur+1).filter(st=>st.output!==null&&st.output!==undefined&&st.output!=="").map(st=>st.output);
+  // Auto-scroll step list to active step
+  useEffect(() => {
+    if (stepListRef.current && cur >= 0) {
+      const activeEl = stepListRef.current.querySelector(`[data-step="${cur}"]`);
+      if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }, [cur]);
+
+  const currentStep = steps[cur] || null;
+  const allOutputs = steps.slice(0, cur + 1)
+    .filter((s) => s.output !== null && s.output !== undefined && s.output !== "")
+    .map((s) => s.output);
+
+  // Get previous step's variables to detect changes
+  const prevVars = cur > 0 ? steps[cur - 1]?.variables || {} : {};
 
   return (
-    <div style={{ height:"100vh",display:"flex",flexDirection:"column",paddingTop:"60px",position:"relative",zIndex:1 }}>
-      <div style={{ height:"48px",background:"rgba(8,6,20,0.95)",borderBottom:`1px solid ${T.border}`,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 20px",flexShrink:0 }}>
-        <span style={{ fontSize:"12px",color:T.text2,fontFamily:T.mono,fontWeight:"600" }}>CODE VISUALIZER</span>
-        <div style={{ display:"flex",alignItems:"center",gap:"10px" }}>
-          <select value={lang} onChange={e => setLang(e.target.value)} style={{ background:"rgba(20,15,45,0.9)",color:T.violet,border:`1px solid ${T.border}`,borderRadius:"6px",padding:"5px 10px",fontSize:"12px",fontFamily:T.mono }}>
-            {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+    <div style={{
+      height: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      paddingTop: "60px",
+      position: "relative",
+      zIndex: 1,
+      fontFamily: T.mono,
+    }}>
+
+      {/* ── TOP BAR ── */}
+      <div style={{
+        height: "52px",
+        background: "rgba(8,6,20,0.98)",
+        borderBottom: `1px solid ${T.border}`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "0 20px",
+        flexShrink: 0,
+        gap: "12px",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{
+            width: "8px", height: "8px", borderRadius: "50%",
+            background: steps.length > 0 ? "#20d9a0" : T.text3,
+            boxShadow: steps.length > 0 ? "0 0 8px #20d9a0" : "none",
+            transition: "all 0.3s",
+          }} />
+          <span style={{ fontSize: "11px", color: T.text2, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+            Code Visualizer
+          </span>
+          {steps.length > 0 && (
+            <span style={{
+              fontSize: "10px", color: T.text3, fontFamily: T.mono,
+              background: "rgba(124,58,237,0.1)", border: `1px solid ${T.border}`,
+              padding: "2px 8px", borderRadius: "4px",
+            }}>
+              {steps.length} steps • {lang}
+            </span>
+          )}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            style={{
+              background: "rgba(15,12,35,0.9)", color: T.violet,
+              border: `1px solid ${T.border}`, borderRadius: "6px",
+              padding: "6px 10px", fontSize: "12px", fontFamily: T.mono,
+            }}
+          >
+            {LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
           </select>
-          <button onClick={handleVisualize} disabled={loading}
-            style={{ padding:"7px 18px",borderRadius:"7px",fontSize:"12px",fontWeight:"700",background:loading?"rgba(20,15,45,0.9)":T.grad,color:loading?T.text3:"#fff",border:"none",letterSpacing:"0.06em",display:"flex",alignItems:"center",gap:"7px",boxShadow:loading?"none":"0 0 16px rgba(99,60,255,0.4)" }}>
-            {loading?(<><span style={{ width:"10px",height:"10px",border:`2px solid ${T.text3}`,borderTop:`2px solid ${T.sky}`,borderRadius:"50%",display:"inline-block",animation:"spin 0.8s linear infinite" }} />ANALYZING...</>):"◎ VISUALIZE"}
+
+          <button
+            onClick={handleVisualize}
+            disabled={loading}
+            style={{
+              padding: "8px 20px", borderRadius: "8px", fontSize: "12px",
+              fontWeight: "700", letterSpacing: "0.08em",
+              background: loading ? "rgba(20,15,45,0.9)" : T.grad,
+              color: loading ? T.text3 : "#fff",
+              border: "none",
+              boxShadow: loading ? "none" : "0 0 20px rgba(99,60,255,0.4)",
+              display: "flex", alignItems: "center", gap: "8px",
+              transition: "all 0.2s",
+            }}
+          >
+            {loading ? (
+              <>
+                <span style={{
+                  width: "10px", height: "10px",
+                  border: `2px solid ${T.text3}`, borderTop: `2px solid ${T.sky}`,
+                  borderRadius: "50%", display: "inline-block",
+                  animation: "spin 0.8s linear infinite",
+                }} />
+                ANALYZING...
+              </>
+            ) : "◎  VISUALIZE"}
           </button>
         </div>
       </div>
 
-      <div style={{ display:"flex",flex:1,overflow:"hidden" }}>
-        <div style={{ width:"45%",display:"flex",flexDirection:"column",borderRight:`1px solid ${T.border}` }}>
-          <div style={{ display:"flex",flex:1,overflow:"auto",background:"rgba(5,4,15,0.97)" }}>
-            <div style={{ width:"40px",minWidth:"40px",background:"rgba(10,8,25,0.8)",borderRight:`1px solid ${T.border}`,padding:"14px 0",textAlign:"right",userSelect:"none" }}>
-              {Array.from({length:lines},(_,i) => (
-                <div key={i} style={{ color:s?.line===i+1?T.violet:T.text3,fontSize:"12px",fontFamily:T.mono,lineHeight:"1.6",paddingRight:"7px",height:"19.2px",background:s?.line===i+1?"rgba(124,58,237,0.1)":"transparent",transition:"all 0.2s" }}>{i+1}</div>
-              ))}
+      {/* ── MAIN LAYOUT: 3 COLUMNS ── */}
+      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+
+        {/* ── COL 1: CODE EDITOR ── */}
+        <div style={{
+          width: "38%", display: "flex", flexDirection: "column",
+          borderRight: `1px solid ${T.border}`,
+        }}>
+          <div style={{
+            padding: "8px 14px",
+            background: "rgba(8,6,20,0.9)",
+            borderBottom: `1px solid ${T.border}`,
+            fontSize: "10px", color: T.text3, letterSpacing: "0.1em",
+            textTransform: "uppercase",
+          }}>
+            Source Code
+          </div>
+          <div style={{ display: "flex", flex: 1, overflow: "auto", background: "rgba(5,4,15,0.97)" }}>
+            {/* Line numbers with active highlight */}
+            <div style={{
+              width: "44px", minWidth: "44px",
+              background: "rgba(10,8,25,0.8)",
+              borderRight: `1px solid ${T.border}`,
+              padding: "14px 0",
+              userSelect: "none",
+              flexShrink: 0,
+            }}>
+              {Array.from({ length: totalLines }, (_, i) => {
+                const isActive = currentStep?.line === i + 1;
+                return (
+                  <div key={i} style={{
+                    color: isActive ? T.violet : T.text3,
+                    fontSize: "12px", fontFamily: T.mono,
+                    lineHeight: "1.6", paddingRight: "8px",
+                    height: "19.2px", textAlign: "right",
+                    background: isActive ? "rgba(124,58,237,0.15)" : "transparent",
+                    transition: "all 0.2s",
+                    fontWeight: isActive ? "700" : "400",
+                  }}>
+                    {i + 1}
+                  </div>
+                );
+              })}
             </div>
-            <div style={{ flex:1,position:"relative" }}>
-              {s?.line && <div style={{ position:"absolute",left:0,right:0,height:"19.2px",top:`${14+(s.line-1)*19.2}px`,background:"rgba(124,58,237,0.08)",borderLeft:`2px solid ${T.violet}`,pointerEvents:"none",transition:"top 0.25s cubic-bezier(0.4,0,0.2,1)" }} />}
-              <textarea ref={ref} value={code} onChange={e => setCode(e.target.value)} onKeyDown={handleTab} spellCheck={false}
-                style={{ width:"100%",height:"100%",background:"transparent",color:T.text1,border:"none",outline:"none",resize:"none",padding:"14px 16px",fontSize:"12.5px",fontFamily:T.mono,lineHeight:"1.6",caretColor:T.sky }} />
+
+            {/* Code textarea with active line overlay */}
+            <div style={{ flex: 1, position: "relative" }}>
+              {currentStep?.line && (
+                <div style={{
+                  position: "absolute", left: 0, right: 0,
+                  height: "19.2px",
+                  top: `${14 + (currentStep.line - 1) * 19.2}px`,
+                  background: "rgba(124,58,237,0.1)",
+                  borderLeft: `3px solid ${T.violet}`,
+                  pointerEvents: "none",
+                  transition: "top 0.25s cubic-bezier(0.4,0,0.2,1)",
+                  zIndex: 1,
+                }} />
+              )}
+              <textarea
+                ref={codeRef}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                onKeyDown={handleTab}
+                spellCheck={false}
+                style={{
+                  width: "100%", height: "100%",
+                  background: "transparent",
+                  color: T.text1, border: "none", outline: "none",
+                  resize: "none", padding: "14px 16px",
+                  fontSize: "12.5px", fontFamily: T.mono,
+                  lineHeight: "1.6", caretColor: T.sky,
+                  position: "relative", zIndex: 2,
+                }}
+              />
             </div>
           </div>
-          <div style={{ height:"24px",background:"rgba(8,6,20,0.95)",borderTop:`1px solid ${T.border}`,display:"flex",alignItems:"center",gap:"14px",padding:"0 14px" }}>
-            <span style={{ fontSize:"11px",color:T.text3,fontFamily:T.mono }}>Lines: {lines}</span>
-            <span style={{ fontSize:"11px",color:T.text2,fontFamily:T.mono,marginLeft:"auto" }}>Write code → Visualize</span>
+
+          {/* Status bar */}
+          <div style={{
+            height: "26px",
+            background: "rgba(8,6,20,0.98)",
+            borderTop: `1px solid ${T.border}`,
+            display: "flex", alignItems: "center", gap: "16px",
+            padding: "0 14px",
+          }}>
+            <span style={{ fontSize: "11px", color: T.text3 }}>Lines: {totalLines}</span>
+            <span style={{ fontSize: "11px", color: T.text3 }}>Lang: {lang}</span>
+            {currentStep && (
+              <span style={{ fontSize: "11px", color: T.violet, marginLeft: "auto" }}>
+                ▶ Line {currentStep.line}
+              </span>
+            )}
           </div>
         </div>
 
-        <div style={{ width:"55%",display:"flex",flexDirection:"column",background:"rgba(4,3,12,0.98)" }}>
-          {!steps.length&&!loading&&!error&&(<div style={{ flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"16px",opacity:0.35 }}><div style={{ fontSize:"36px",animation:"float 3s ease-in-out infinite" }}>◎</div><div style={{ color:T.text3,fontSize:"12px",textAlign:"center",lineHeight:"1.8",fontFamily:T.mono }}>Write code on the left<br/>click <strong style={{ color:T.sky }}>◎ VISUALIZE</strong></div></div>)}
-          {loading&&(<div style={{ flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:"16px" }}><div style={{ width:"40px",height:"40px",border:`2.5px solid rgba(20,15,45,0.9)`,borderTop:`2.5px solid ${T.violet}`,borderRadius:"50%",animation:"spin 0.8s linear infinite" }} /><div style={{ color:T.violet,fontSize:"11px",letterSpacing:"0.14em",fontFamily:T.mono }}>ANALYZING CODE...</div></div>)}
-          {error&&<div style={{ margin:"20px",background:"rgba(248,113,113,0.07)",border:"1px solid rgba(248,113,113,0.25)",borderRadius:"8px",padding:"14px 16px",color:"#f87171",fontSize:"12.5px" }}>⚠ {error}</div>}
+        {/* ── COL 2: STEP LIST (scrollable) ── */}
+        <div style={{
+          width: "30%", display: "flex", flexDirection: "column",
+          borderRight: `1px solid ${T.border}`,
+          background: "rgba(4,3,12,0.98)",
+        }}>
+          <div style={{
+            padding: "8px 14px",
+            background: "rgba(8,6,20,0.9)",
+            borderBottom: `1px solid ${T.border}`,
+            fontSize: "10px", color: T.text3,
+            letterSpacing: "0.1em", textTransform: "uppercase",
+            flexShrink: 0,
+          }}>
+            Execution Steps
+          </div>
 
-          {steps.length>0&&!loading&&(
-            <div style={{ display:"flex",flexDirection:"column",flex:1,overflow:"hidden" }}>
-              <div style={{ padding:"14px 16px",borderBottom:`1px solid ${T.border}`,minHeight:"72px",display:"flex",flexDirection:"column",justifyContent:"center",gap:"4px" }}>
-                <div style={{ fontSize:"10px",color:T.text3,letterSpacing:"1px",textTransform:"uppercase",fontFamily:T.mono }}>Step {cur+1} of {steps.length}</div>
-                <div style={{ fontSize:"12px",color:T.text1,fontFamily:T.mono,lineHeight:"1.6" }}>{s?.description}</div>
+          {/* Empty / loading / error states */}
+          {!steps.length && !loading && !error && (
+            <div style={{
+              flex: 1, display: "flex", flexDirection: "column",
+              alignItems: "center", justifyContent: "center",
+              gap: "12px", opacity: 0.35,
+            }}>
+              <div style={{ fontSize: "28px", animation: "float 3s ease-in-out infinite" }}>◎</div>
+              <div style={{
+                color: T.text3, fontSize: "11px", textAlign: "center",
+                lineHeight: "1.9", fontFamily: T.mono,
+              }}>
+                Paste code → click<br />
+                <strong style={{ color: T.sky }}>◎ VISUALIZE</strong>
               </div>
-              <div style={{ padding:"12px 16px",borderBottom:`1px solid ${T.border}` }}>
-                <div style={{ fontSize:"10px",color:T.text3,letterSpacing:"1px",textTransform:"uppercase",fontFamily:T.mono,marginBottom:"8px" }}>Variables</div>
-                <div style={{ display:"flex",flexWrap:"wrap",gap:"6px",minHeight:"26px" }}>
-                  {s?.variables&&Object.keys(s.variables).length>0
-                    ?Object.entries(s.variables).map(([k,v]) => {
-                        const changed=prevVars[k]!==undefined&&JSON.stringify(prevVars[k])!==JSON.stringify(v);
-                        return <div key={k} style={{ padding:"4px 10px",borderRadius:"8px",background:changed?"rgba(124,58,237,0.15)":"rgba(12,10,30,0.85)",border:`1px solid ${changed?T.border2:T.border}`,fontFamily:T.mono,fontSize:"11px",display:"flex",alignItems:"center",gap:"5px",transition:"all 0.3s" }}><span style={{ color:T.sky,fontWeight:"500" }}>{k}</span><span style={{ color:T.text3 }}>=</span><span style={{ color:"#fb923c" }}>{JSON.stringify(v)}</span></div>;
-                      })
-                    :<span style={{ fontSize:"11px",color:T.text3,fontFamily:T.mono }}>— no variables —</span>}
+            </div>
+          )}
+
+          {loading && (
+            <div style={{
+              flex: 1, display: "flex", flexDirection: "column",
+              alignItems: "center", justifyContent: "center", gap: "14px",
+            }}>
+              <div style={{
+                width: "36px", height: "36px",
+                border: `2.5px solid rgba(20,15,45,0.9)`,
+                borderTop: `2.5px solid ${T.violet}`,
+                borderRadius: "50%",
+                animation: "spin 0.8s linear infinite",
+              }} />
+              <div style={{ color: T.violet, fontSize: "11px", letterSpacing: "0.14em" }}>
+                TRACING EXECUTION...
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <div style={{ margin: "16px", background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "8px", padding: "12px 14px", color: "#f87171", fontSize: "12px" }}>
+              ⚠ {error}
+            </div>
+          )}
+
+          {/* Step list */}
+          {steps.length > 0 && !loading && (
+            <div
+              ref={stepListRef}
+              style={{ flex: 1, overflowY: "auto", padding: "8px" }}
+            >
+              {steps.map((step, i) => {
+                const isActive = i === cur;
+                const isDone = i < cur;
+                return (
+                  <div
+                    key={i}
+                    data-step={i}
+                    onClick={() => { stopPlay(); goTo(i); }}
+                    style={{
+                      display: "flex", gap: "10px", alignItems: "flex-start",
+                      padding: "9px 10px", borderRadius: "8px", marginBottom: "3px",
+                      cursor: "pointer",
+                      background: isActive
+                        ? "rgba(124,58,237,0.15)"
+                        : "transparent",
+                      border: isActive
+                        ? `1px solid ${T.border2}`
+                        : "1px solid transparent",
+                      transition: "all 0.18s",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) e.currentTarget.style.background = "rgba(255,255,255,0.03)";
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) e.currentTarget.style.background = "transparent";
+                    }}
+                  >
+                    {/* Step number bubble */}
+                    <div style={{
+                      width: "22px", height: "22px", borderRadius: "50%",
+                      flexShrink: 0,
+                      background: isActive
+                        ? T.violet
+                        : isDone
+                          ? "rgba(32,217,160,0.15)"
+                          : "rgba(255,255,255,0.04)",
+                      border: isActive
+                        ? "none"
+                        : isDone
+                          ? "1px solid rgba(32,217,160,0.3)"
+                          : `1px solid ${T.border}`,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      fontSize: "10px", fontWeight: "700",
+                      color: isActive ? "#fff" : isDone ? "#20d9a0" : T.text3,
+                      transition: "all 0.2s",
+                    }}>
+                      {isDone ? "✓" : step.step}
+                    </div>
+
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      {/* Line badge + description */}
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "3px" }}>
+                        <span style={{
+                          fontSize: "9px", fontFamily: T.mono,
+                          color: isActive ? T.sky : T.text3,
+                          background: isActive ? "rgba(56,189,248,0.1)" : "rgba(255,255,255,0.04)",
+                          border: `1px solid ${isActive ? "rgba(56,189,248,0.25)" : T.border}`,
+                          padding: "1px 5px", borderRadius: "3px",
+                          flexShrink: 0,
+                        }}>
+                          L{step.line}
+                        </span>
+                        <span style={{
+                          fontSize: "11px",
+                          color: isActive ? T.text1 : T.text2,
+                          lineHeight: "1.5",
+                          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
+                        }}>
+                          {step.description}
+                        </span>
+                      </div>
+
+                      {/* Inline variable preview */}
+                      {step.variables && Object.keys(step.variables).length > 0 && (
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "4px" }}>
+                          {Object.entries(step.variables).slice(0, 3).map(([k, v]) => (
+                            <span key={k} style={{
+                              fontSize: "10px", fontFamily: T.mono,
+                              color: "#fb923c",
+                              background: "rgba(251,146,60,0.08)",
+                              border: "1px solid rgba(251,146,60,0.15)",
+                              padding: "1px 6px", borderRadius: "3px",
+                            }}>
+                              {k}={JSON.stringify(v)}
+                            </span>
+                          ))}
+                          {Object.keys(step.variables).length > 3 && (
+                            <span style={{ fontSize: "10px", color: T.text3 }}>
+                              +{Object.keys(step.variables).length - 3} more
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Output badge */}
+                      {step.output && (
+                        <div style={{
+                          marginTop: "4px", fontSize: "10px", fontFamily: T.mono,
+                          color: "#20d9a0",
+                          background: "rgba(32,217,160,0.07)",
+                          border: "1px solid rgba(32,217,160,0.2)",
+                          padding: "2px 6px", borderRadius: "3px",
+                          display: "inline-block",
+                        }}>
+                          › {step.output}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ── COL 3: DETAILS PANEL ── */}
+        <div style={{
+          flex: 1, display: "flex", flexDirection: "column",
+          background: "rgba(4,3,12,0.99)",
+          overflow: "hidden",
+        }}>
+          <div style={{
+            padding: "8px 14px",
+            background: "rgba(8,6,20,0.9)",
+            borderBottom: `1px solid ${T.border}`,
+            fontSize: "10px", color: T.text3,
+            letterSpacing: "0.1em", textTransform: "uppercase",
+            flexShrink: 0,
+          }}>
+            State Inspector
+          </div>
+
+          {/* Empty state */}
+          {!currentStep && !loading && (
+            <div style={{
+              flex: 1, display: "flex", flexDirection: "column",
+              alignItems: "center", justifyContent: "center",
+              gap: "10px", opacity: 0.3,
+            }}>
+              <div style={{ fontSize: "24px" }}>⬡</div>
+              <div style={{ fontSize: "11px", color: T.text3, textAlign: "center", lineHeight: "1.8" }}>
+                Select a step to<br />inspect state
+              </div>
+            </div>
+          )}
+
+          {currentStep && (
+            <div style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
+
+              {/* Current step description card */}
+              <div style={{
+                background: "rgba(124,58,237,0.08)",
+                border: `1px solid ${T.border2}`,
+                borderRadius: "10px", padding: "14px",
+              }}>
+                <div style={{
+                  fontSize: "9px", color: T.violet, letterSpacing: "0.12em",
+                  textTransform: "uppercase", marginBottom: "8px", fontFamily: T.mono,
+                }}>
+                  Step {cur + 1} of {steps.length}
+                </div>
+                <div style={{ fontSize: "13px", color: T.text1, lineHeight: "1.7" }}>
+                  {currentStep.description}
+                </div>
+                <div style={{ marginTop: "8px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <span style={{
+                    fontSize: "10px", fontFamily: T.mono,
+                    color: T.sky, background: "rgba(56,189,248,0.1)",
+                    border: "1px solid rgba(56,189,248,0.2)",
+                    padding: "2px 8px", borderRadius: "4px",
+                  }}>
+                    Line {currentStep.line}
+                  </span>
+                  <span style={{
+                    fontSize: "10px", fontFamily: T.mono,
+                    color: T.text3, background: "rgba(255,255,255,0.04)",
+                    border: `1px solid ${T.border}`,
+                    padding: "2px 8px", borderRadius: "4px",
+                  }}>
+                    {lang}
+                  </span>
                 </div>
               </div>
-              <div style={{ padding:"12px 16px",borderBottom:`1px solid ${T.border}` }}>
-                <div style={{ fontSize:"10px",color:T.text3,letterSpacing:"1px",textTransform:"uppercase",fontFamily:T.mono,marginBottom:"8px" }}>Console output</div>
-                <div style={{ minHeight:"20px" }}>
-                  {outputs.length>0
-                    ?outputs.map((o,i) => <div key={i} style={{ fontFamily:T.mono,fontSize:"12px",color:"#20d9a0",display:"flex",alignItems:"center",gap:"5px",marginBottom:"3px" }}><span style={{ color:T.text3 }}>›</span>{o}</div>)
-                    :<span style={{ fontSize:"11px",color:T.text3,fontFamily:T.mono }}>— no output yet —</span>}
+
+              {/* Variables */}
+              <div>
+                <div style={{
+                  fontSize: "9px", color: T.text3, letterSpacing: "0.12em",
+                  textTransform: "uppercase", marginBottom: "8px", fontFamily: T.mono,
+                  display: "flex", alignItems: "center", gap: "6px",
+                }}>
+                  Variables
+                  {currentStep.variables && Object.keys(currentStep.variables).length > 0 && (
+                    <span style={{
+                      background: "rgba(124,58,237,0.15)", color: T.violet,
+                      fontSize: "9px", padding: "1px 6px", borderRadius: "10px",
+                      border: `1px solid ${T.border}`,
+                    }}>
+                      {Object.keys(currentStep.variables).length}
+                    </span>
+                  )}
+                </div>
+
+                {currentStep.variables && Object.keys(currentStep.variables).length > 0 ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                    {Object.entries(currentStep.variables).map(([k, v]) => {
+                      const changed = prevVars[k] !== undefined &&
+                        JSON.stringify(prevVars[k]) !== JSON.stringify(v);
+                      const isNew = prevVars[k] === undefined;
+                      return (
+                        <div key={k} style={{
+                          display: "flex", alignItems: "center",
+                          justifyContent: "space-between",
+                          padding: "8px 12px", borderRadius: "8px",
+                          background: changed || isNew
+                            ? "rgba(124,58,237,0.1)"
+                            : "rgba(12,10,30,0.8)",
+                          border: `1px solid ${changed || isNew ? T.border2 : T.border}`,
+                          transition: "all 0.3s",
+                        }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            {(changed || isNew) && (
+                              <span style={{
+                                fontSize: "9px", fontFamily: T.mono,
+                                color: isNew ? "#20d9a0" : T.sky,
+                                background: isNew ? "rgba(32,217,160,0.1)" : "rgba(56,189,248,0.1)",
+                                border: `1px solid ${isNew ? "rgba(32,217,160,0.2)" : "rgba(56,189,248,0.2)"}`,
+                                padding: "1px 5px", borderRadius: "3px",
+                              }}>
+                                {isNew ? "NEW" : "CHG"}
+                              </span>
+                            )}
+                            <span style={{ fontSize: "13px", color: T.sky, fontFamily: T.mono }}>
+                              {k}
+                            </span>
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                            {changed && (
+                              <span style={{ fontSize: "11px", color: T.text3, fontFamily: T.mono, textDecoration: "line-through" }}>
+                                {JSON.stringify(prevVars[k])}
+                              </span>
+                            )}
+                            <span style={{
+                              fontSize: "13px", color: "#fb923c",
+                              fontFamily: T.mono, fontWeight: "600",
+                            }}>
+                              {JSON.stringify(v)}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div style={{ fontSize: "11px", color: T.text3, fontFamily: T.mono, opacity: 0.5 }}>
+                    — no variables in scope —
+                  </div>
+                )}
+              </div>
+
+              {/* Console output */}
+              <div>
+                <div style={{
+                  fontSize: "9px", color: T.text3, letterSpacing: "0.12em",
+                  textTransform: "uppercase", marginBottom: "8px", fontFamily: T.mono,
+                  display: "flex", alignItems: "center", gap: "6px",
+                }}>
+                  Console output
+                  {allOutputs.length > 0 && (
+                    <span style={{
+                      background: "rgba(32,217,160,0.1)", color: "#20d9a0",
+                      fontSize: "9px", padding: "1px 6px", borderRadius: "10px",
+                      border: "1px solid rgba(32,217,160,0.2)",
+                    }}>
+                      {allOutputs.length}
+                    </span>
+                  )}
+                </div>
+                <div style={{
+                  background: "rgba(0,0,0,0.4)", borderRadius: "8px",
+                  border: `1px solid ${T.border}`, padding: "10px 12px",
+                  minHeight: "48px",
+                }}>
+                  {allOutputs.length > 0 ? (
+                    allOutputs.map((o, i) => (
+                      <div key={i} style={{
+                        fontFamily: T.mono, fontSize: "12px", color: "#20d9a0",
+                        display: "flex", alignItems: "flex-start", gap: "6px",
+                        marginBottom: i < allOutputs.length - 1 ? "4px" : 0,
+                      }}>
+                        <span style={{ color: T.text3, flexShrink: 0 }}>›</span>
+                        <span>{o}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <span style={{ fontSize: "11px", color: T.text3, fontFamily: T.mono }}>
+                      — no output yet —
+                    </span>
+                  )}
                 </div>
               </div>
-              <div style={{ padding:"10px 16px" }}>
-                <div style={{ height:"2px",background:"rgba(255,255,255,0.05)",borderRadius:"2px",marginBottom:"6px",overflow:"hidden" }}>
-                  <div style={{ height:"100%",width:`${((cur+1)/steps.length)*100}%`,background:T.grad,borderRadius:"2px",transition:"width 0.3s ease" }} />
+
+              {/* Progress */}
+              <div>
+                <div style={{
+                  display: "flex", justifyContent: "space-between",
+                  fontSize: "10px", color: T.text3, fontFamily: T.mono,
+                  marginBottom: "6px",
+                }}>
+                  <span>Progress</span>
+                  <span>{cur + 1} / {steps.length}</span>
                 </div>
-                <div style={{ fontSize:"11px",color:T.text3,fontFamily:T.mono }}>{cur+1} / {steps.length} steps</div>
+                <div style={{
+                  height: "4px", background: "rgba(255,255,255,0.05)",
+                  borderRadius: "2px", overflow: "hidden",
+                }}>
+                  <div style={{
+                    height: "100%",
+                    width: `${((cur + 1) / steps.length) * 100}%`,
+                    background: T.grad, borderRadius: "2px",
+                    transition: "width 0.3s ease",
+                  }} />
+                </div>
               </div>
-              <div style={{ marginTop:"auto",padding:"10px 16px",borderTop:`1px solid ${T.border}`,background:"rgba(8,6,20,0.95)",display:"flex",alignItems:"center",gap:"6px" }}>
-                {[["⏮",()=>goTo(0),cur===0],["◀",()=>goTo(cur-1),cur===0]].map(([icon,fn,dis],i) => (
-                  <button key={i} onClick={fn} disabled={dis} style={{ width:"32px",height:"32px",borderRadius:"8px",background:"rgba(12,10,30,0.85)",border:`1px solid ${T.border}`,color:dis?T.text3:T.text1,cursor:dis?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px" }}>{icon}</button>
+            </div>
+          )}
+
+          {/* ── PLAYBACK CONTROLS ── */}
+          {steps.length > 0 && !loading && (
+            <div style={{
+              padding: "10px 16px",
+              borderTop: `1px solid ${T.border}`,
+              background: "rgba(8,6,20,0.98)",
+              display: "flex", alignItems: "center", gap: "6px",
+              flexShrink: 0,
+            }}>
+              {/* Skip to start */}
+              <button
+                onClick={() => { stopPlay(); goTo(0); }}
+                disabled={cur <= 0}
+                title="First step"
+                style={{
+                  width: "34px", height: "34px", borderRadius: "8px",
+                  background: "rgba(12,10,30,0.85)", border: `1px solid ${T.border}`,
+                  color: cur <= 0 ? T.text3 : T.text1,
+                  cursor: cur <= 0 ? "not-allowed" : "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px",
+                }}
+              >⏮</button>
+
+              {/* Step back */}
+              <button
+                onClick={() => { stopPlay(); goTo(cur - 1); }}
+                disabled={cur <= 0}
+                title="Previous step"
+                style={{
+                  width: "34px", height: "34px", borderRadius: "8px",
+                  background: "rgba(12,10,30,0.85)", border: `1px solid ${T.border}`,
+                  color: cur <= 0 ? T.text3 : T.text1,
+                  cursor: cur <= 0 ? "not-allowed" : "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px",
+                }}
+              >◀</button>
+
+              {/* Play/Pause */}
+              <button
+                onClick={togglePlay}
+                title={playing ? "Pause" : "Play"}
+                style={{
+                  width: "34px", height: "34px", borderRadius: "8px",
+                  background: playing ? "rgba(168,85,247,0.3)" : "rgba(124,58,237,0.2)",
+                  border: `1px solid ${T.border2}`,
+                  color: T.violet, cursor: "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "15px",
+                  boxShadow: playing ? `0 0 12px rgba(124,58,237,0.3)` : "none",
+                  transition: "all 0.2s",
+                }}
+              >
+                {playing ? "⏸" : "▶"}
+              </button>
+
+              {/* Step forward */}
+              <button
+                onClick={() => { stopPlay(); goTo(cur + 1); }}
+                disabled={cur >= steps.length - 1}
+                title="Next step"
+                style={{
+                  width: "34px", height: "34px", borderRadius: "8px",
+                  background: "rgba(12,10,30,0.85)", border: `1px solid ${T.border}`,
+                  color: cur >= steps.length - 1 ? T.text3 : T.text1,
+                  cursor: cur >= steps.length - 1 ? "not-allowed" : "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px",
+                }}
+              >▶</button>
+
+              {/* Skip to end */}
+              <button
+                onClick={() => { stopPlay(); goTo(steps.length - 1); }}
+                disabled={cur >= steps.length - 1}
+                title="Last step"
+                style={{
+                  width: "34px", height: "34px", borderRadius: "8px",
+                  background: "rgba(12,10,30,0.85)", border: `1px solid ${T.border}`,
+                  color: cur >= steps.length - 1 ? T.text3 : T.text1,
+                  cursor: cur >= steps.length - 1 ? "not-allowed" : "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px",
+                }}
+              >⏭</button>
+
+              {/* Speed selector */}
+              <div style={{ marginLeft: "8px", display: "flex", alignItems: "center", gap: "6px" }}>
+                <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>Speed</span>
+                {[["0.5x", 1800], ["1x", 900], ["2x", 450]].map(([label, ms]) => (
+                  <button
+                    key={label}
+                    onClick={() => {
+                      if (playing) {
+                        clearInterval(timerRef.current);
+                        timerRef.current = setInterval(() => {
+                          setCur((prev) => {
+                            if (prev >= steps.length - 1) { stopPlay(); return prev; }
+                            return prev + 1;
+                          });
+                        }, ms);
+                      }
+                    }}
+                    style={{
+                      padding: "3px 8px", borderRadius: "5px", fontSize: "10px",
+                      fontFamily: T.mono, cursor: "pointer",
+                      background: "rgba(12,10,30,0.85)",
+                      color: T.text2, border: `1px solid ${T.border}`,
+                    }}
+                  >
+                    {label}
+                  </button>
                 ))}
-                <button onClick={togglePlay}
-                  style={{ width:"32px",height:"32px",borderRadius:"8px",background:"rgba(124,58,237,0.2)",border:`1px solid ${T.border2}`,color:T.violet,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"14px" }}>
-                  {playing?"⏸":"▶"}
-                </button>
-                {[["▶",()=>goTo(cur+1),cur===steps.length-1],["⏭",()=>goTo(steps.length-1),cur===steps.length-1]].map(([icon,fn,dis],i) => (
-                  <button key={i} onClick={fn} disabled={dis} style={{ width:"32px",height:"32px",borderRadius:"8px",background:"rgba(12,10,30,0.85)",border:`1px solid ${T.border}`,color:dis?T.text3:T.text1,cursor:dis?"not-allowed":"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px" }}>{icon}</button>
-                ))}
-                <span style={{ marginLeft:"auto",fontSize:"11px",color:T.text3,fontFamily:T.mono }}>{playing?"playing...":"paused"}</span>
+              </div>
+
+              {/* Status */}
+              <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "6px" }}>
+                <div style={{
+                  width: "6px", height: "6px", borderRadius: "50%",
+                  background: playing ? T.violet : cur === steps.length - 1 ? "#20d9a0" : T.text3,
+                  boxShadow: playing ? `0 0 8px ${T.violet}` : "none",
+                  animation: playing ? "pulse 1s infinite" : "none",
+                }} />
+                <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>
+                  {playing ? "playing" : cur === steps.length - 1 ? "complete" : "paused"}
+                </span>
               </div>
             </div>
           )}
@@ -566,7 +1209,6 @@ function VisualizerPage() {
     </div>
   );
 }
-
 export default function App() {
   const [page, setPage] = useState("home");
   const [user, setUser] = useState(() => {
