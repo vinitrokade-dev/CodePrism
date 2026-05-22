@@ -1,6 +1,6 @@
 import express from "express";
 import { visualizeCode } from "../controller/visualize.controller.js";
-import verifyToken from "../middleware/auth.middleware.js";
+import verifyToken from "../middleware/Auth.middleware.js";
 
 const router = express.Router();
 
