@@ -13,7 +13,7 @@ const verifyToken = async (req, res, next) => {
       });
     }
 
-    // 2. Extract token — "Bearer eyJhbG..." → "eyJhbG..."
+    // 2. Extract token 
     const token = authHeader.split(" ")[1];
 
     // 3. Verify token

@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { getResponse } from "../controller/ai.controller.js";
-import verifyToken from "../middleware/Auth.middleware.js"; 
+import optionalAuth from "../middleware/OptionalAuth.middleware.js";
+
 const router = Router();
 
-router.post("/get-review", verifyToken,getResponse);
+router.post("/get-review", optionalAuth, getResponse);
 
 export default router;
