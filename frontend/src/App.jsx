@@ -729,6 +729,7 @@ function HistoryPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [stats, setStats] = useState(null);
   const [selectedActivity, setSelectedActivity] = useState(null);
+  const [confirmModal, setConfirmModal] = useState({ show: false, type: null, id: null }); // type: 'single' or 'all'
 
   useEffect(() => {
     fetchHistory();
@@ -775,33 +776,36 @@ function HistoryPage() {
   };
 
   const deleteActivity = async (id) => {
-    if (!confirm("Delete this activity?")) return;
+    setConfirmModal({ show: true, type: 'single', id });
+  };
+
+  const confirmDelete = async () => {
+    const { type, id } = confirmModal;
     try {
       const token = localStorage.getItem("token");
-      await fetch(`${API}/history/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      fetchHistory();
-      fetchStats();
+      if (type === 'single') {
+        await fetch(`${API}/history/${id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } else if (type === 'all') {
+        await fetch(`${API}/history`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
+      await fetchHistory();
+      await fetchStats();
     } catch (err) {
-      console.error("Failed to delete activity:", err);
+      console.error("Failed to delete:", err);
+    } finally {
+      setConfirmModal({ show: false, type: null, id: null });
     }
   };
 
-  const clearAllHistory = async () => {
-    if (!confirm("Clear all history? This cannot be undone!")) return;
-    try {
-      const token = localStorage.getItem("token");
-      await fetch(`${API}/history`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      fetchHistory();
-      fetchStats();
-    } catch (err) {
-      console.error("Failed to clear history:", err);
-    }
+  const clearAllHistory = () => {
+    if (activities.length === 0) return;
+    setConfirmModal({ show: true, type: 'all', id: null });
   };
 
   const getTypeIcon = (type) => {
@@ -856,7 +860,7 @@ function HistoryPage() {
           ))}
           <div style={{ flex: 1 }} />
           <input type="text" placeholder="Search history..." value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }} style={{ padding: "8px 16px", borderRadius: "8px", background: T.bgInput, border: `1px solid ${T.border}`, color: T.text1, fontSize: "13px", width: "250px" }} />
-          <button onClick={clearAllHistory} style={{ padding: "8px 16px", borderRadius: "8px", fontSize: "13px", background: "transparent", color: T.danger, border: `1px solid ${T.danger}`, cursor: "pointer" }}>Clear All</button>
+          <button onClick={clearAllHistory} disabled={activities.length === 0} style={{ padding: "8px 16px", borderRadius: "8px", fontSize: "13px", background: "transparent", color: activities.length === 0 ? T.text3 : T.danger, border: `1px solid ${activities.length === 0 ? T.border : T.danger}`, cursor: activities.length === 0 ? "not-allowed" : "pointer", opacity: activities.length === 0 ? 0.5 : 1 }}>Clear All</button>
         </div>
 
         {loading ? (
@@ -897,6 +901,42 @@ function HistoryPage() {
           </div>
         )}
 
+        {/* Custom Confirmation Modal */}
+        {confirmModal.show && (
+          <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.85)", backdropFilter: "blur(8px)", zIndex: 1100, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", animation: "fadeUp 0.2s ease" }}>
+            <div style={{ maxWidth: "420px", width: "100%", background: T.bgCard, border: `1px solid ${T.border2}`, borderRadius: "24px", padding: "28px 24px", textAlign: "center", boxShadow: "0 32px 64px rgba(0,0,0,0.5)" }}>
+              <div style={{ fontSize: "48px", marginBottom: "12px" }}>{confirmModal.type === 'all' ? "⚠️" : "🗑️"}</div>
+              <h3 style={{ fontSize: "22px", fontWeight: "700", color: T.text1, marginBottom: "8px" }}>
+                {confirmModal.type === 'all' ? "Clear All History?" : "Delete Activity?"}
+              </h3>
+              <p style={{ fontSize: "13px", color: T.text2, lineHeight: "1.6", marginBottom: "24px" }}>
+                {confirmModal.type === 'all' 
+                  ? "This action will permanently delete your entire activity history. This cannot be undone."
+                  : "Are you sure you want to delete this activity? This action cannot be undone."}
+              </p>
+              <div style={{ display: "flex", gap: "12px" }}>
+                <button 
+                  onClick={() => setConfirmModal({ show: false, type: null, id: null })} 
+                  style={{ flex: 1, padding: "12px", borderRadius: "10px", background: "rgba(255,255,255,0.05)", border: `1px solid ${T.border}`, color: T.text2, fontSize: "13px", fontWeight: "600", cursor: "pointer", transition: "all 0.2s" }}
+                  onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.08)"}
+                  onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.05)"}
+                >
+                  Cancel
+                </button>
+                <button 
+                  onClick={confirmDelete} 
+                  style={{ flex: 1, padding: "12px", borderRadius: "10px", background: T.danger, border: "none", color: "#fff", fontSize: "13px", fontWeight: "700", cursor: "pointer", transition: "all 0.2s" }}
+                  onMouseEnter={e => { e.currentTarget.style.background = "#ff7b7b"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = T.danger; e.currentTarget.style.transform = "translateY(0)"; }}
+                >
+                  {confirmModal.type === 'all' ? "Clear All" : "Delete"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Activity Detail Modal */}
         {selectedActivity && (
           <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.8)", backdropFilter: "blur(8px)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }} onClick={() => setSelectedActivity(null)}>
             <div style={{ maxWidth: "700px", width: "100%", maxHeight: "80vh", overflow: "auto", background: T.bgCard, border: `1px solid ${T.border2}`, borderRadius: "20px", padding: "24px" }} onClick={(e) => e.stopPropagation()}>
