@@ -22,6 +22,11 @@ const userSchema=new mongoose.Schema(
             required:[true,"Password is required"],
             minlength:8,
         },
+        bio:{
+             type:String,
+             default:"",
+             maxlength:5000,
+        },
 },
 {
     timestamps:true
