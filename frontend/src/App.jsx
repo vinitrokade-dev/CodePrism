@@ -598,8 +598,6 @@ function ProfilePage({ user, onAuth }) {
     </div>
   );
 }
-
-// ─── HISTORY PAGE ─────────────────────────────────────────────────────────────
 function HistoryPage() {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -764,8 +762,6 @@ function TreeRenderer({ data, step }) {
     </svg>
   );
 }
-
-// ─── GRAPH RENDERER ───────────────────────────────────────────────────────────
 function GraphRenderer({ data, step }) {
   if (!data || !data.nodes) return <div style={{ color:T.text3,textAlign:"center",padding:"40px" }}>No graph data available</div>;
   const { nodes, edges } = data;
@@ -821,7 +817,7 @@ function QueueRenderer({ step }) {
   );
 }
 
-// ─── ARRAY RENDERER ───────────────────────────────────────────────────────────
+// ─── ARRAY RENDERER ──────────────────────────────────────
 function ArrayRenderer({ data, step }) {
   const arr=step?.arrayState??data?.initial??[]; const hi=new Set(step?.highlightIndices??[]); const ptrs=step?.pointers??{}; const swapped=step?.swapped??false;
   const n=arr.length; const cellW=Math.min(72,Math.floor(560/n)); const cellH=56; const startX=(600-n*cellW)/2; const y=90;
