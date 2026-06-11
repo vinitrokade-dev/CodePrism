@@ -20,4 +20,15 @@ app.use("/api",     visualizeRoutes);
 app.use("/history",historyRoutes);
 app.use("/profile", profileRoutes);   
 
+app.post('/ai/get-reviews',async(req,res)=>{{
+try{
+res.json({
+    response:"##code review/ai/working  okkkkk!!!",
+    replace:true
+});
+}catch(err){
+    res.send(500).json({error:err.message})
+}
+}
+});
 export default app;

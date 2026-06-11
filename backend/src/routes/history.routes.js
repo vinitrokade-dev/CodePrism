@@ -6,6 +6,9 @@ const router = express.Router();
 
 // POST /history/save
 router.post("/save", verifyToken, async (req, res) => {
+  console.log("/review-history/save");
+  console.log("user:",req.user);
+  console.log("body",req,body)
   try {
     const { type, title, description, code, language, output, input } = req.body;
     if (!type || !title)
@@ -28,7 +31,7 @@ router.post("/save", verifyToken, async (req, res) => {
   }
 });
 
-// GET /history/stats  ← must be before /:id
+// GET /history/stats <- must be before /:id
 router.get("/stats", verifyToken, async (req, res) => {
   try {
     const stats = await History.aggregate([
