@@ -27,8 +27,6 @@ const CSS = `
   @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
   @keyframes orb{0%,100%{transform:translate(0,0);}33%{transform:translate(30px,-20px);}66%{transform:translate(-20px,15px);}}
   @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
-  @keyframes floatA{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-16px) rotate(-2deg);}}
-  @keyframes floatB{0%,100%{transform:translateY(0) rotate(2deg);}50%{transform:translateY(-12px) rotate(2deg);}}
   @keyframes shimmer{0%,100%{opacity:0.6;}50%{opacity:1;}}
   @keyframes borderGlow{0%,100%{box-shadow:0 0 20px rgba(124,58,237,0.25),0 32px 64px rgba(0,0,0,0.6);}50%{box-shadow:0 0 40px rgba(168,85,247,0.4),0 32px 64px rgba(0,0,0,0.6);}}
   input,textarea,select{font-family:inherit;outline:none;}
@@ -67,7 +65,6 @@ function Navbar({ page, setPage, user, onLogout }) {
   return (
     <nav style={{ position:"fixed",top:0,left:0,right:0,zIndex:100,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 40px",height:"60px",background:"rgba(5,5,15,0.85)",backdropFilter:"blur(20px)",borderBottom:`1px solid ${T.border}` }}>
       <div style={{ display:"flex",alignItems:"center",gap:"20px" }}>
-        {/* Brand — swap the div below for your own <img> tag when ready */}
         <div onClick={() => setPage("home")} style={{ display:"flex",alignItems:"center",gap:"10px",cursor:"pointer" }}>
           <div style={{ width:"32px",height:"32px",borderRadius:"8px",background:T.grad,display:"flex",alignItems:"center",justifyContent:"center" }}>
             <span style={{ fontSize:"14px",fontWeight:"900",color:"#fff",fontFamily:T.mono }}>   {<img src={logo} style={{width:"32px",height:"32px"}} />}</span>
@@ -117,76 +114,20 @@ function Navbar({ page, setPage, user, onLogout }) {
 }
 
 // ─── HOME PAGE ────────────────────────────────────────────────────────────────
-function FloatCodeWindow() {
-  const lines = [
-    [["#c084fc","def "], ["#38bdf8","find_sum"], ["#94a3b8","(arr):"]],
-    [["#94a3b8","  "], ["#e2e8f0","total"], ["#94a3b8"," = "], ["#fb923c","0"]],
-    [["#94a3b8","  "], ["#c084fc","for "], ["#e2e8f0","i "], ["#c084fc","in "], ["#38bdf8","range"], ["#94a3b8","("], ["#38bdf8","len"], ["#94a3b8","(arr)):"]],
-    [["#94a3b8","    "], ["#e2e8f0","total "], ["#94a3b8","+= arr[i]"]],
-    [["#94a3b8","  "], ["#c084fc","return "], ["#e2e8f0","total"]],
-    [["#4c3d7a","# Result: 6"]],
-  ];
-  return (
-    <div style={{ position:"absolute",top:"20px",left:"0",width:"360px",borderRadius:"14px",overflow:"hidden",background:"rgba(10,8,28,0.92)",border:"1px solid rgba(124,58,237,0.35)",boxShadow:"0 32px 64px rgba(0,0,0,0.7)",animation:"floatA 6s ease-in-out infinite, borderGlow 4s ease-in-out infinite",backdropFilter:"blur(16px)" }}>
-      <div style={{ display:"flex",alignItems:"center",gap:"6px",padding:"10px 14px",background:"rgba(8,6,22,0.95)",borderBottom:`1px solid ${T.border}` }}>
-        {["#ff5f57","#febc2e","#28c840"].map((c,i) => <div key={i} style={{ width:"9px",height:"9px",borderRadius:"50%",background:c }} />)}
-        <span style={{ marginLeft:"8px",fontSize:"11px",fontFamily:T.mono,color:T.text3 }}>find_sum.py — CodePrism</span>
-      </div>
-      <div style={{ display:"flex" }}>
-        <div style={{ width:"36px",background:"rgba(8,6,22,0.6)",borderRight:`1px solid ${T.border}`,padding:"12px 0",textAlign:"right" }}>
-          {lines.map((_,i) => <div key={i} style={{ fontSize:"11px",fontFamily:T.mono,color:T.text3,lineHeight:"1.75",paddingRight:"7px",height:"19.25px" }}>{i+1}</div>)}
-        </div>
-        <div style={{ padding:"12px 14px",flex:1 }}>
-          {lines.map((tokens,i) => (
-            <div key={i} style={{ fontSize:"11.5px",fontFamily:T.mono,lineHeight:"1.75",whiteSpace:"pre" }}>
-              {tokens.map(([c,t],j) => <span key={j} style={{ color:c }}>{t}</span>)}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function FloatScoreCard() {
-  return (
-    <div style={{ position:"absolute",top:"0",right:"-10px",width:"152px",borderRadius:"12px",background:"rgba(10,8,28,0.9)",border:"1px solid rgba(168,85,247,0.3)",boxShadow:"0 20px 40px rgba(0,0,0,0.5)",animation:"floatB 5s 0.5s ease-in-out infinite",backdropFilter:"blur(16px)",padding:"14px",zIndex:10 }}>
-      <div style={{ fontSize:"10px",color:T.violet,fontWeight:"700",letterSpacing:"0.08em",fontFamily:T.mono,marginBottom:"10px" }}>CODE SCORE</div>
-      {[["Quality","88","linear-gradient(90deg,#7c3aed,#38bdf8)"],["Perf","72","linear-gradient(90deg,#a855f7,#ec4899)"],["Safety","95","linear-gradient(90deg,#20d9a0,#38bdf8)"]].map(([label,val,grad],i) => (
-        <div key={i} style={{ display:"flex",alignItems:"center",gap:"6px",marginBottom:i===2?0:"7px" }}>
-          <span style={{ fontSize:"10px",color:T.text2,fontFamily:T.mono,width:"42px" }}>{label}</span>
-          <div style={{ flex:1,height:"4px",background:"rgba(255,255,255,0.06)",borderRadius:"2px",overflow:"hidden" }}>
-            <div style={{ height:"100%",width:`${val}%`,background:grad,borderRadius:"2px",animation:"shimmer 2s ease-in-out infinite" }} />
-          </div>
-          <span style={{ fontSize:"10px",color:T.text3,fontFamily:T.mono }}>{val}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function FloatReviewCard() {
-  return (
-    <div style={{ position:"absolute",bottom:"0",right:"-20px",width:"200px",borderRadius:"14px",background:"rgba(12,10,30,0.94)",border:"1px solid rgba(56,189,248,0.3)",boxShadow:"0 24px 48px rgba(0,0,0,0.6)",animation:"floatB 7s 1s ease-in-out infinite",backdropFilter:"blur(16px)",padding:"16px",zIndex:10 }}>
-      <div style={{ fontSize:"10px",fontWeight:"700",color:T.sky,letterSpacing:"0.1em",fontFamily:T.mono,marginBottom:"12px" }}>AI REVIEW</div>
-      {["Bug Detection","Best Practices","Performance","Readability"].map((label,i) => (
-        <div key={i} style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:i===3?0:"9px" }}>
-          <span style={{ fontSize:"12px",color:T.text1,fontWeight:"500" }}>{label}</span>
-          <div style={{ width:"18px",height:"18px",borderRadius:"50%",background:"rgba(34,211,160,0.15)",border:"1px solid rgba(34,211,160,0.4)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"9px",color:"#20d9a0" }}>+</div>
-        </div>
-      ))}
-    </div>
-  );
-}
+// Static developer quote (doesn't change)
+const DEV_QUOTE = {
+  text: "First, solve the problem. Then, write the code.",
+  author: "– John Johnson"
+};
 
 function HomePage({ setPage }) {
   const features = [
-    { icon:"[R]",title:"AI Code Review",desc:"Instant review — bugs, best practices, performance across 18+ languages.",page:"review",live:true },
-    { icon:"[V]",title:"Code Visualizer",desc:"Watch your code execute step by step — trees, graphs, stacks and more.",page:"visualize",live:true },
-    { icon:"[C]",title:"Code Converter",desc:"Translate between languages — Python to JS, Java to Go, and more.",live:false },
-    { icon:"[D]",title:"Doc Generator",desc:"Auto-generate README, inline comments, and API docs from your codebase.",live:false },
-    { icon:"[B]",title:"Debug Assistant",desc:"Paste your error, get root cause analysis and fix suggestions instantly.",live:false },
-    { icon:"[H]",title:"Review History",desc:"Save and revisit all past reviews. Track your code quality over time.",live:false },
+    { icon:"⚡",title:"AI Code Review",desc:"Instant review — bugs, best practices, performance across 18+ languages.",page:"review",live:true },
+    { icon:"📊",title:"Code Visualizer",desc:"Watch your code execute step by step — trees, graphs, stacks and more.",page:"visualize",live:true },
+    { icon:"🔄",title:"Code Converter",desc:"Translate between languages — Python to JS, Java to Go, and more.",live:false },
+    { icon:"📘",title:"Doc Generator",desc:"Auto-generate README, inline comments, and API docs from your codebase.",live:false },
+    { icon:"🐞",title:"Debug Assistant",desc:"Paste your error, get root cause analysis and fix suggestions instantly.",live:false },
+    { icon:"📜",title:"Review History",desc:"Save and revisit all past reviews. Track your code quality over time.",live:false },
   ];
 
   return (
@@ -216,17 +157,43 @@ function HomePage({ setPage }) {
             </button>
           </div>
         </div>
-        <div style={{ position:"relative",height:"480px",animation:"fadeUp 1s 0.2s ease both",opacity:0,animationFillMode:"forwards" }}>
-          <FloatScoreCard />
-          <FloatCodeWindow />
-          <FloatReviewCard />
+        
+        {/* Right side - Static Quote Card (no animation, no character) */}
+        <div style={{ position:"relative", height:"380px", animation:"fadeUp 1s 0.2s ease both", display:"flex", flexDirection:"column", justifyContent:"center", alignItems:"center" }}>
+          <div style={{ 
+            background: "rgba(12,10,28,0.85)", 
+            backdropFilter: "blur(14px)", 
+            borderRadius: "28px", 
+            padding: "32px 28px", 
+            border: `1px solid ${T.border2}`, 
+            width: "100%", 
+            maxWidth: "420px", 
+            textAlign: "center", 
+            boxShadow: "0 30px 40px -20px rgba(0,0,0,0.6)"
+          }}>
+            <div style={{ fontSize: "11px", fontFamily: T.mono, color: T.violet, letterSpacing: "1px", marginBottom: "16px" }}>
+              ✦ DEVS' CORNER ✦
+            </div>
+            <div style={{ 
+              fontSize: "18px", 
+              fontWeight: "500", 
+              lineHeight: "1.5", 
+              color: "#e0d6ff", 
+              fontStyle: "italic"
+            }}>
+              “{DEV_QUOTE.text}”
+            </div>
+            <div style={{ marginTop: "16px", fontSize: "12px", fontFamily: T.mono, color: T.text3 }}>
+              {DEV_QUOTE.author}
+            </div>
+          </div>
         </div>
       </div>
 
       <div style={{ height:"1px",background:"linear-gradient(90deg,transparent,rgba(139,92,246,0.5) 30%,rgba(99,102,241,0.7) 50%,rgba(59,130,246,0.5) 70%,transparent)" }} />
 
       <div style={{ display:"flex",justifyContent:"center",gap:"4rem",padding:"2.5rem 2rem",flexWrap:"wrap" }}>
-        {[["2+","AI Tools Live"],["10+","Languages"],["100%","Free to start"],["0ms","Setup time"]].map(([n,l],i) => (
+        {[["3+","AI Tools Live"],["12+","Languages"],["100%","Free to start"],["0ms","Setup time"]].map(([n,l],i) => (
           <div key={i} style={{ textAlign:"center" }}>
             <div style={{ fontSize:"28px",fontWeight:"700",fontFamily:T.mono,background:T.gradText,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text" }}>{n}</div>
             <div style={{ fontSize:"11px",color:T.text3,marginTop:"4px",letterSpacing:"1px",textTransform:"uppercase" }}>{l}</div>
@@ -246,7 +213,7 @@ function HomePage({ setPage }) {
               style={{ padding:"1.4rem",borderRadius:"16px",background:T.bgCard,border:`1px solid ${T.border}`,cursor:f.page?"pointer":"default",transition:"all 0.25s",animation:`fadeUp ${0.5+i*0.08}s ease both` }}
               onMouseEnter={e => { e.currentTarget.style.border=`1px solid ${T.border2}`; e.currentTarget.style.transform="translateY(-5px)"; e.currentTarget.style.boxShadow="0 12px 40px rgba(124,58,237,0.15)"; }}
               onMouseLeave={e => { e.currentTarget.style.border=`1px solid ${T.border}`; e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="none"; }}>
-              <div style={{ width:"40px",height:"40px",borderRadius:"10px",background:"linear-gradient(135deg,rgba(124,58,237,0.18),rgba(59,130,246,0.08))",border:"1px solid rgba(124,58,237,0.2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"13px",fontFamily:T.mono,color:T.violet,fontWeight:"700",marginBottom:"14px" }}>{f.icon}</div>
+              <div style={{ width:"40px",height:"40px",borderRadius:"10px",background:"linear-gradient(135deg,rgba(124,58,237,0.18),rgba(59,130,246,0.08))",border:"1px solid rgba(124,58,237,0.2)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"20px",marginBottom:"14px" }}>{f.icon}</div>
               <div style={{ display:"inline-block",fontSize:"10px",padding:"2px 9px",borderRadius:"20px",marginBottom:"10px",background:f.live?"rgba(16,185,129,0.1)":"rgba(124,58,237,0.08)",color:f.live?"#34d399":T.text2,border:`1px solid ${f.live?"rgba(16,185,129,0.2)":T.border}`,fontFamily:T.mono }}>{f.live?"Live":"Coming soon"}</div>
               <h3 style={{ fontSize:"15px",fontWeight:"700",marginBottom:"6px",color:T.text1 }}>{f.title}</h3>
               <p style={{ fontSize:"12px",color:T.text2,lineHeight:"1.7" }}>{f.desc}</p>
@@ -337,7 +304,6 @@ function AuthPage({ type, setPage, onAuth }) {
 }
 
 // ─── HISTORY SAVE HELPER ─────────────────────────────────────────────────────
-// Centralised so both ReviewPage and VisualizerPage use the same logic
 async function saveActivityToHistory(payload) {
   try {
     const token = localStorage.getItem("token");
@@ -398,7 +364,6 @@ function ReviewPage() {
       if (data.error) throw new Error(data.error);
       setReview(data.response);
 
-      // Save to history after successful review
       await saveActivityToHistory({
         type: "review",
         title: `Code Review - ${lang}`,
@@ -598,6 +563,7 @@ function ProfilePage({ user, onAuth }) {
     </div>
   );
 }
+
 function HistoryPage() {
   const [activities, setActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -762,6 +728,7 @@ function TreeRenderer({ data, step }) {
     </svg>
   );
 }
+
 function GraphRenderer({ data, step }) {
   if (!data || !data.nodes) return <div style={{ color:T.text3,textAlign:"center",padding:"40px" }}>No graph data available</div>;
   const { nodes, edges } = data;
@@ -873,11 +840,18 @@ function LoopRenderer({ step, steps, cur }) {
         {Object.entries(vars).map(([k,v]) => <div key={k} style={{ padding:"8px 14px",background:"rgba(15,12,35,0.7)",border:`1px solid ${T.border}`,borderRadius:"8px",display:"flex",gap:"8px",alignItems:"center" }}><span style={{ fontSize:"12px",fontFamily:T.mono,color:T.sky,fontWeight:600 }}>{k}</span><span style={{ fontSize:"13px",fontFamily:T.mono,color:"#fb923c",fontWeight:700 }}>{JSON.stringify(v)}</span></div>)}
       </div>
       {allOutputs.length>0&&<div style={{ background:"rgba(0,0,0,0.4)",borderRadius:"8px",border:`1px solid ${T.border}`,padding:"10px 14px",marginBottom:"10px" }}>{allOutputs.map((o,i) => <div key={i} style={{ fontFamily:T.mono,fontSize:"12px",color:T.success,display:"flex",gap:"6px",marginBottom:i<allOutputs.length-1?"4px":0 }}><span style={{ color:T.text3 }}>›</span><span>{o}</span></div>)}</div>}
-      <div><div style={{ display:"flex",justifyContent:"space-between",fontSize:"10px",fontFamily:T.mono,color:T.text3,marginBottom:"5px" }}><span>Execution progress</span><span>{cur+1} / {steps.length}</span></div><div style={{ height:"4px",background:"rgba(255,255,255,0.06)",borderRadius:"2px",overflow:"hidden" }}><div style={{ height:"100%",width:`${pct}%`,background:T.grad,borderRadius:"2px",transition:"width 0.3s ease" }}/></div></div>
+      <div>
+        <div style={{ display:"flex",justifyContent:"space-between",fontSize:"10px",fontFamily:T.mono,color:T.text3,marginBottom:"5px" }}>
+          <span>Execution progress</span>
+          <span>{cur+1} / {steps.length}</span>
+        </div>
+        <div style={{ height:"4px",background:"rgba(255,255,255,0.06)",borderRadius:"2px",overflow:"hidden" }}>
+          <div style={{ height:"100%",width:`${pct}%`,background:T.grad,borderRadius:"2px",transition:"width 0.3s ease" }} />
+        </div>
+      </div>
     </div>
   );
 }
-
 // ─── VISUALIZER PAGE ──────────────────────────────────────────────────────────
 function VisualizerPage() {
   const [code, setCode] = useState(`// Bubble Sort Visualization\nfunction bubbleSort(arr) {\n  const n = arr.length;\n  for (let i = 0; i < n - 1; i++) {\n    console.log(\`Pass \${i + 1}\`);\n    for (let j = 0; j < n - i - 1; j++) {\n      console.log(\`  Comparing \${arr[j]} and \${arr[j+1]}\`);\n      if (arr[j] > arr[j+1]) {\n        console.log(\`    Swapping \${arr[j]} and \${arr[j+1]}\`);\n        [arr[j], arr[j+1]] = [arr[j+1], arr[j]];\n      }\n    }\n  }\n  return arr;\n}\n\nconst array = [5, 3, 8, 1, 9];\nconsole.log("Original array:", array);\nbubbleSort(array);\nconsole.log("Sorted array:", array);`);
@@ -920,7 +894,6 @@ function VisualizerPage() {
       if (!data.success) throw new Error(data.message);
       setVisData(data); setSteps(data.steps||[]); setRealConsoleOutput(data.executionOutput||[]); setCur(0);
 
-      // Save to history after successful visualization
       await saveActivityToHistory({
         type: "visualize",
         title: `Visualization - ${data.type}`,
@@ -1043,11 +1016,9 @@ function VisualizerPage() {
 
 // ─── APP ROOT ────────────────────────────────────────────────────────────────
 export default function App() {
-  // Persist page across refresh for tool pages, fall back to "home" for auth pages
   const [page, setPage] = useState(() => {
     const saved = sessionStorage.getItem("currentPage");
     const user = (() => { try { return JSON.parse(localStorage.getItem("user")); } catch { return null; } })();
-    // Protected pages require login
     if (saved && PERSISTENT_PAGES.includes(saved)) {
       if ((saved === "profile" || saved === "history") && !user) return "home";
       return saved;
@@ -1059,7 +1030,6 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem("user")); } catch { return null; }
   });
 
-  // Persist page to sessionStorage whenever it changes
   const setPageAndPersist = (newPage) => {
     setPage(newPage);
     sessionStorage.setItem("currentPage", newPage);
