@@ -1,15 +1,15 @@
-import express from "express";
-import dotenv from "dotenv";
-dotenv.config();
+    import express from "express";
+    import dotenv from "dotenv";
+    dotenv.config();
 
-import app from "./src/app.js";
-import connectDB  from "./src/config/db.js";
+    import app from "./src/app.js";
+    import connectDB  from "./src/config/db.js";
 
-const port = 3000;
+    const port = 3000;
 
 
-connectDB().then(()=>{
-app.listen(port, () => {
-    console.log(`server is running on port ${port}`);
-});
-})
+    connectDB().then(()=>{
+    app.listen(port, () => {
+        console.log(`server is running on port ${port}`);
+    });
+    })
