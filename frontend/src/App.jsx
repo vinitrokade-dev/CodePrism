@@ -18,7 +18,7 @@ const T = {
 
 const LANGUAGES = ["javascript", "python", "typescript", "java", "html", "css", "cpp", "sql", "bash", "json"];
 const EXT_MAP = { javascript: "js", typescript: "ts", python: "py", cpp: "cpp", java: "java", html: "html", css: "css", sql: "sql", bash: "sh", json: "json" };
-const PERSISTENT_PAGES = ["review", "visualize", "profile", "history"];
+const PERSISTENT_PAGES = ["review", "visualize", "profile", "history", "dashboard"];
 
 const mockUser = { id: "1", name: "Alex Developer", email: "alex@example.com", bio: "Full-stack developer passionate about clean code", joinedDate: "2024-01-15" };
 
@@ -101,6 +101,8 @@ const GlobalStyles = () => (
     .nav-links-desktop { display: flex; gap: 4px; }
     .nav-hamburger { display: none; }
     .mobile-menu { display: none; }
+    .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    .dash-grid-rev { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
 
     @media (max-width: 900px) {
       .hero-grid { grid-template-columns: 1fr; gap: 32px; }
@@ -112,6 +114,7 @@ const GlobalStyles = () => (
       .split-panel > div { width: 100% !important; }
       .split-panel .panel-left { height: 45vh; }
       .split-panel .panel-right { height: 55vh; }
+      .dash-grid, .dash-grid-rev { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
       .grid-4 { grid-template-columns: 1fr 1fr; }
@@ -134,6 +137,29 @@ const MeshBg = () => (
 
 const GradText = ({ children }) => (
   <span className="display" style={{ background: T.gradText, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>{children}</span>
+);
+
+// Logomark: a prism splitting a single beam of light into three —
+// a literal read on "CodePrism", instead of a generic initials badge.
+const Logo = ({ size = 32, radius = 8 }) => (
+  <div style={{ width: `${size}px`, height: `${size}px`, borderRadius: `${radius}px`, background: "#0b0820", border: `1px solid ${T.border2}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 0 14px rgba(124,58,237,0.35)" }}>
+    <svg viewBox="0 0 32 32" width={size * 0.72} height={size * 0.72}>
+      <defs>
+        <linearGradient id="prismFace" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#a78bfa" />
+          <stop offset="100%" stopColor="#4338ca" />
+        </linearGradient>
+      </defs>
+      {/* incoming beam */}
+      <line x1="1" y1="16" x2="11" y2="16" stroke="#f5f3ff" strokeWidth="2" strokeLinecap="round" />
+      {/* prism */}
+      <polygon points="14,6 24,16 14,26" fill="url(#prismFace)" stroke="#c4b5fd" strokeWidth="1" strokeLinejoin="round" />
+      {/* refracted beams */}
+      <line x1="21" y1="12.5" x2="31" y2="7" stroke="#a855f7" strokeWidth="2" strokeLinecap="round" />
+      <line x1="22" y1="16" x2="31" y2="16" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round" />
+      <line x1="21" y1="19.5" x2="31" y2="25" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  </div>
 );
 
 // =========================================================================
@@ -161,15 +187,14 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", height: "60px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
           <div onClick={() => setPage("home")} style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
-            <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <span style={{ fontSize: "14px", fontWeight: "900", color: "#fff", fontFamily: T.mono }}>CP</span>
-            </div>
+            <Logo size={32} radius={8} />
             <span className="display" style={{ fontSize: "18px", fontWeight: "700", letterSpacing: "0.01em", background: "linear-gradient(135deg,#a78bfa,#38bdf8)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>CodePrism</span>
           </div>
           <div className="nav-links-desktop">
             {navItem("home", "Home")}
             {navItem("review", "Review")}
             {navItem("visualize", "Visualize")}
+            {user && navItem("dashboard", "Dashboard")}
           </div>
         </div>
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
@@ -184,6 +209,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                     <div style={{ fontWeight: "700", color: T.text1 }}>{user.name}</div>
                     <div style={{ fontSize: "11px", color: T.text3 }}>{user.email}</div>
                   </div>
+                  <button onClick={() => { setPage("dashboard"); setShowDropdown(false); }} style={{ width: "100%", padding: "10px 16px", textAlign: "left", background: "transparent", border: "none", color: T.text2, cursor: "pointer", fontSize: "13px" }}>Dashboard</button>
                   <button onClick={() => { setPage("profile"); setShowDropdown(false); }} style={{ width: "100%", padding: "10px 16px", textAlign: "left", background: "transparent", border: "none", color: T.text2, cursor: "pointer", fontSize: "13px" }}>Profile</button>
                   <button onClick={() => { setPage("history"); setShowDropdown(false); }} style={{ width: "100%", padding: "10px 16px", textAlign: "left", background: "transparent", border: "none", color: T.text2, cursor: "pointer", fontSize: "13px" }}>Activity History</button>
                   <button onClick={onLogout} style={{ width: "100%", padding: "10px 16px", textAlign: "left", background: "transparent", border: "none", color: T.danger, cursor: "pointer", fontSize: "13px", borderTop: `1px solid ${T.border}` }}>Log out</button>
@@ -206,6 +232,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
           {navItem("home", "Home")}
           {navItem("review", "Review")}
           {navItem("visualize", "Visualize")}
+          {user && navItem("dashboard", "Dashboard")}
           {!user && (
             <>
               <button onClick={() => { setPage("login"); setMobileOpen(false); }} style={{ padding: "8px 16px", borderRadius: "8px", fontSize: "13px", fontWeight: "600", background: "transparent", color: T.text2, border: `1px solid ${T.border2}`, textAlign: "left" }}>Log in</button>
@@ -224,12 +251,12 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
 // =========================================================================
 const HomePage = ({ setPage }) => {
   const features = [
-    { icon: "⚡", title: "AI Code Review", desc: "Instant review — bugs, best practices, performance across 18+ languages.", page: "review", live: true },
-    { icon: "📊", title: "Code Visualizer", desc: "Watch data structures come alive — arrays, trees, graphs and linked lists.", page: "visualize", live: true },
-    { icon: "🔄", title: "Code Converter", desc: "Translate between languages — Python to JS, Java to Go, and more.", live: false },
-    { icon: "📘", title: "Doc Generator", desc: "Auto-generate README, inline comments, and API docs from your codebase.", live: false },
-    { icon: "🐞", title: "Debug Assistant", desc: "Paste your error, get root cause analysis and fix suggestions instantly.", live: false },
-    { icon: "📜", title: "Review History", desc: "Save and revisit all past reviews. Track your code quality over time.", live: true },
+    { icon: "", title: "AI Code Review", desc: "Instant review — bugs, best practices, performance across 18+ languages.", page: "review", live: true },
+    { icon: "", title: "Code Visualizer", desc: "Watch data structures come alive — arrays, trees, graphs and linked lists.", page: "visualize", live: true },
+    { icon: "", title: "Code Converter", desc: "Translate between languages — Python to JS, Java to Go, and more.", live: false },
+    { icon: "", title: "Doc Generator", desc: "Auto-generate README, inline comments, and API docs from your codebase.", live: false },
+    { icon: "", title: "Debug Assistant", desc: "Paste your error, get root cause analysis and fix suggestions instantly.", live: false },
+    { icon: "", title: "Review History", desc: "Save and revisit all past reviews. Track your code quality over time.", live: true },
   ];
 
   return (
@@ -334,7 +361,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
     <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "90px 20px 40px", position: "relative", zIndex: 1 }}>
       <div style={{ width: "100%", maxWidth: "420px", animation: "fadeUp 0.6s ease both" }}>
         <div style={{ textAlign: "center", marginBottom: "36px" }}>
-          <div style={{ width: "48px", height: "48px", borderRadius: "14px", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", fontWeight: "900", margin: "0 auto 14px", fontFamily: T.mono, color: "#fff" }}>CP</div>
+          <div style={{ margin: "0 auto 14px", width: "48px" }}><Logo size={48} radius={14} /></div>
           <h1 style={{ fontSize: "26px", fontWeight: "700", letterSpacing: "-0.02em", marginBottom: "6px" }}>{isLogin ? "Welcome back" : "Create account"}</h1>
           <p style={{ color: T.text2, fontSize: "14px" }}>{isLogin ? "Sign in to your CodePrism account" : "Start reviewing code with AI today"}</p>
         </div>
@@ -477,6 +504,8 @@ function detectStructureType(code) {
   if (/(graph|adjacency|bfs|dfs|breadth[\s-]?first|depth[\s-]?first)/.test(c)) return "graph";
   if (/(treenode|binary\s*tree|bst|inorder|preorder|postorder|\.left\b|\.right\b)/.test(c)) return "tree";
   if (/(listnode|linkedlist|linked\s*list|\.next\b|head\s*=)/.test(c)) return "linkedlist";
+  if (/\bqueue\b|enqueue|dequeue|\.shift\(\)/.test(c)) return "queue";
+  if (/\bstack\b|\.pop\(\)/.test(c)) return "stack";
   return "array";
 }
 
@@ -501,25 +530,22 @@ function bubbleSortSteps(input) {
   return steps;
 }
 
-const ArrayViz = ({ step }) => {
-  const max = Math.max(...step.array, 1);
-  return (
-    <div style={{ display: "flex", alignItems: "flex-end", gap: "10px", height: "220px", padding: "0 10px" }}>
-      {step.array.map((v, idx) => {
-        const isCompare = step.compare.includes(idx);
-        const isSwap = step.swap.includes(idx);
-        const isSorted = step.sorted.includes(idx);
-        const color = isSwap ? T.danger : isCompare ? T.warn : isSorted ? T.success : T.violet;
-        return (
-          <div key={idx} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-            <div style={{ width: "100%", maxWidth: "56px", height: `${(v / max) * 160 + 20}px`, background: color, borderRadius: "8px 8px 3px 3px", transition: "all 0.35s ease", boxShadow: `0 0 16px ${color}55` }} />
-            <span style={{ fontFamily: T.mono, fontSize: "12px", color: T.text1 }}>{v}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+const ArrayViz = ({ step }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", justifyContent: "center", padding: "10px" }}>
+    {step.array.map((v, idx) => {
+      const isCompare = step.compare.includes(idx);
+      const isSwap = step.swap.includes(idx);
+      const isSorted = step.sorted.includes(idx);
+      const color = isSwap ? T.danger : isCompare ? T.warn : isSorted ? T.success : T.violet;
+      return (
+        <div key={idx} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+          <div style={{ width: "56px", height: "56px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "17px", background: `${color}22`, border: `2px solid ${color}`, color: T.text1, transition: "all 0.35s ease", boxShadow: (isSwap || isCompare) ? `0 0 14px ${color}66` : "none" }}>{v}</div>
+          <span style={{ fontFamily: T.mono, fontSize: "10px", color: T.text3 }}>{idx}</span>
+        </div>
+      );
+    })}
+  </div>
+);
 
 // ---- Linked List ----
 function linkedListSteps(values) {
@@ -546,6 +572,71 @@ const LinkedListViz = ({ step }) => (
       );
     })}
     <div style={{ color: T.text3, fontSize: "12px", fontFamily: T.mono, marginLeft: "6px" }}>null</div>
+  </div>
+);
+
+// ---- Stack (LIFO) — pushes every extracted value on, then pops them all off ----
+function stackSteps(values) {
+  const steps = [{ stack: [], action: "start", value: null }];
+  const s = [];
+  values.forEach(v => { s.push(v); steps.push({ stack: [...s], action: "push", value: v }); });
+  while (s.length) { const v = s.pop(); steps.push({ stack: [...s], action: "pop", value: v }); }
+  steps.push({ stack: [...s], action: "done", value: null });
+  return steps;
+}
+
+const StackViz = ({ step }) => (
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
+    <div style={{ fontSize: "12px", fontFamily: T.mono, color: step.action === "push" ? T.success : step.action === "pop" ? T.danger : T.text3, height: "16px" }}>
+      {step.action === "push" && `push(${step.value})`}
+      {step.action === "pop" && `pop() → ${step.value}`}
+      {step.action === "start" && "empty stack"}
+      {step.action === "done" && "stack empty"}
+    </div>
+    <div style={{ display: "flex", flexDirection: "column-reverse", gap: "6px", minHeight: "60px", position: "relative" }}>
+      {step.stack.length === 0 && <div style={{ width: "76px", height: "50px", borderRadius: "8px", border: `2px dashed ${T.border2}` }} />}
+      {step.stack.map((v, idx) => {
+        const isTop = idx === step.stack.length - 1;
+        return (
+          <div key={idx} style={{ width: "76px", height: "46px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "16px", background: isTop ? "rgba(56,189,248,0.15)" : "rgba(124,58,237,0.12)", border: `2px solid ${isTop ? T.sky : T.border2}`, color: T.text1, transition: "all 0.3s ease", position: "relative" }}>
+            {v}
+            {isTop && <span style={{ position: "absolute", right: "-52px", fontSize: "10px", color: T.sky, fontFamily: T.mono, whiteSpace: "nowrap" }}>← top</span>}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
+// ---- Queue (FIFO) — enqueues every extracted value, then dequeues them all ----
+function queueSteps(values) {
+  const steps = [{ queue: [], action: "start", value: null }];
+  const q = [];
+  values.forEach(v => { q.push(v); steps.push({ queue: [...q], action: "enqueue", value: v }); });
+  while (q.length) { const v = q.shift(); steps.push({ queue: [...q], action: "dequeue", value: v }); }
+  steps.push({ queue: [...q], action: "done", value: null });
+  return steps;
+}
+
+const QueueViz = ({ step }) => (
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
+    <div style={{ fontSize: "12px", fontFamily: T.mono, color: step.action === "enqueue" ? T.success : step.action === "dequeue" ? T.danger : T.text3, height: "16px" }}>
+      {step.action === "enqueue" && `enqueue(${step.value})`}
+      {step.action === "dequeue" && `dequeue() → ${step.value}`}
+      {step.action === "start" && "empty queue"}
+      {step.action === "done" && "queue empty"}
+    </div>
+    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+      <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>front</span>
+      {step.queue.length === 0 && <div style={{ width: "56px", height: "56px", borderRadius: "8px", border: `2px dashed ${T.border2}` }} />}
+      {step.queue.map((v, idx) => {
+        const isFront = idx === 0;
+        return (
+          <div key={idx} style={{ width: "56px", height: "56px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "16px", background: isFront ? "rgba(56,189,248,0.15)" : "rgba(124,58,237,0.12)", border: `2px solid ${isFront ? T.sky : T.border2}`, color: T.text1, transition: "all 0.3s ease" }}>{v}</div>
+        );
+      })}
+      <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>rear</span>
+    </div>
   </div>
 );
 
@@ -705,6 +796,10 @@ const VisualizerPage = ({ user, setPage }) => {
         steps = linkedListSteps(extractNumberArray(code));
       } else if (type === "tree") {
         steps = buildBstSteps(extractNumberArray(code));
+      } else if (type === "stack") {
+        steps = stackSteps(extractNumberArray(code));
+      } else if (type === "queue") {
+        steps = queueSteps(extractNumberArray(code));
       } else {
         const graph = buildGraph(code);
         const { steps: s, nodes } = bfsSteps(graph);
@@ -735,13 +830,13 @@ const VisualizerPage = ({ user, setPage }) => {
   }, [playing, result]);
 
   const step = result?.steps?.[curStep];
-  const typeLabel = { array: "Array · Sorting", linkedlist: "Linked List · Traversal", tree: "Binary Tree · Insert & Inorder", graph: "Graph · Breadth-First Search" };
+  const typeLabel = { array: "Array · Sorting", linkedlist: "Linked List · Traversal", tree: "Binary Tree · Insert & Inorder", stack: "Stack · Push & Pop (LIFO)", queue: "Queue · Enqueue & Dequeue (FIFO)", graph: "Graph · Breadth-First Search" };
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", paddingTop: "60px", position: "relative", zIndex: 1 }}>
       {!user && <div style={{ padding: "10px 16px 0" }}><LoginToSaveBanner setPage={setPage} /></div>}
       <div style={{ height: "52px", background: "rgba(8,6,20,0.98)", borderBottom: `1px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", flexWrap: "wrap", gap: "8px" }}>
-        <span style={{ fontSize: "11px", color: T.text2, fontWeight: "500" }}>Code Visualizer — auto-detects array / linked list / tree / graph code</span>
+        <span style={{ fontSize: "11px", color: T.text2, fontWeight: "500" }}>Code Visualizer — auto-detects array / stack / queue / linked list / tree / graph code</span>
         <button onClick={handleVisualize} disabled={loading} style={{ padding: "8px 20px", borderRadius: "8px", fontSize: "12px", fontWeight: "700", background: loading ? "rgba(20,15,45,0.9)" : T.grad, color: loading ? T.text3 : "#fff", border: "none" }}>{loading ? "ANALYZING..." : "VISUALIZE"}</button>
       </div>
       <div className="split-panel" style={{ flex: 1, overflow: "hidden" }}>
@@ -757,6 +852,8 @@ const VisualizerPage = ({ user, setPage }) => {
                 {result.type === "array" && <ArrayViz step={step} />}
                 {result.type === "linkedlist" && <LinkedListViz step={step} />}
                 {result.type === "tree" && <TreeViz step={step} />}
+                {result.type === "stack" && <StackViz step={step} />}
+                {result.type === "queue" && <QueueViz step={step} />}
                 {result.type === "graph" && <GraphViz graph={result.extra.graph} nodes={result.extra.nodes} step={step} />}
               </div>
               <div style={{ display: "flex", gap: "8px", justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
@@ -767,7 +864,233 @@ const VisualizerPage = ({ user, setPage }) => {
               </div>
             </div>
           )}
-          {!result && !loading && <div style={{ textAlign: "center", padding: "40px", color: T.text3, fontSize: "13px", lineHeight: "1.8" }}>Paste array, linked list, tree, or graph code on the left, then click <strong style={{ color: T.sky }}>VISUALIZE</strong>.<br />The engine detects the structure, pulls out real values, and animates the matching algorithm.</div>}
+          {!result && !loading && <div style={{ textAlign: "center", padding: "40px", color: T.text3, fontSize: "13px", lineHeight: "1.8" }}>Paste array, stack, queue, linked list, tree, or graph code on the left, then click <strong style={{ color: T.sky }}>VISUALIZE</strong>.<br />The engine detects the structure, pulls out real values, and animates the matching algorithm.</div>}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// =========================================================================
+// DASHBOARD PAGE — overview of a logged-in user's activity, built from the
+// SAME localStorage keys Review/Visualizer already write to
+// (cp_reviews_<id> / cp_visualizations_<id>). No new data model, no backend
+// calls, no invented stats — everything here is computed from real usage.
+// =========================================================================
+const LANG_COLORS = { javascript: T.warn, python: T.sky, typescript: T.blue, java: T.danger, html: "#e34c26", css: T.violet, cpp: "#00599c", sql: T.success, bash: T.text2, json: "#f5f5f5" };
+
+function useDashboardData(user) {
+  return useMemo(() => {
+    const reviews = user ? JSON.parse(localStorage.getItem(`cp_reviews_${user.id}`) || "[]") : [];
+    const visualizations = user ? JSON.parse(localStorage.getItem(`cp_visualizations_${user.id}`) || "[]") : [];
+
+    const activity = [...reviews.map(r => ({ ...r, kind: "review" })), ...visualizations.map(v => ({ ...v, kind: "visualize" }))]
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      d.setHours(0, 0, 0, 0);
+      days.push(d);
+    }
+    const counts = days.map(day => {
+      const next = new Date(day); next.setDate(next.getDate() + 1);
+      return activity.filter(a => { const t = new Date(a.createdAt); return t >= day && t < next; }).length;
+    });
+
+    let streak = 0;
+    for (let i = counts.length - 1; i >= 0; i--) {
+      if (counts[i] > 0) streak++; else break;
+    }
+
+    const langCounts = {};
+    reviews.forEach(r => { langCounts[r.language] = (langCounts[r.language] || 0) + 1; });
+    const languages = Object.entries(langCounts).sort((a, b) => b[1] - a[1]);
+    const totalLangCount = languages.reduce((s, [, c]) => s + c, 0) || 1;
+
+    const totalLines = reviews.reduce((sum, r) => sum + (r.lines || 0), 0);
+
+    const badges = [
+      { id: "first-review", label: "First review", desc: "Ran your first code review", achieved: reviews.length >= 1 },
+      { id: "getting-serious", label: "Getting serious", desc: "10+ reviews logged", achieved: reviews.length >= 10 },
+      { id: "polyglot", label: "Polyglot", desc: "Reviewed 3+ languages", achieved: languages.length >= 3 },
+      { id: "visual-thinker", label: "Visual thinker", desc: "Ran your first visualization", achieved: visualizations.length >= 1 },
+      { id: "on-a-roll", label: "On a roll", desc: "3-day activity streak", achieved: streak >= 3 },
+    ];
+
+    return { reviews, visualizations, activity, days, counts, streak, languages, totalLangCount, totalLines, badges };
+  }, [user]);
+}
+
+const StatPill = ({ label, value, color }) => (
+  <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "14px", padding: "16px 18px", flex: "1 1 140px", minWidth: "140px" }}>
+    <div className="display" style={{ fontSize: "24px", fontWeight: "800", color }}>{value}</div>
+    <div style={{ fontSize: "11px", color: T.text2, marginTop: "4px", fontWeight: "600", letterSpacing: "0.03em", textTransform: "uppercase" }}>{label}</div>
+  </div>
+);
+
+const ActivityChart = ({ days, counts }) => {
+  const max = Math.max(...counts, 1);
+  const w = 560, h = 140, pad = 8;
+  const stepX = (w - pad * 2) / (counts.length - 1);
+  const points = counts.map((c, i) => {
+    const x = pad + i * stepX;
+    const y = h - pad - (c / max) * (h - pad * 2);
+    return [x, y];
+  });
+  const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+  const areaPath = `${linePath} L${points[points.length - 1][0]},${h - pad} L${points[0][0]},${h - pad} Z`;
+
+  return (
+    <div>
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: "140px", overflow: "visible" }}>
+        <defs>
+          <linearGradient id="dashAreaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={T.violet} stopOpacity="0.35" />
+            <stop offset="100%" stopColor={T.violet} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={areaPath} fill="url(#dashAreaFill)" />
+        <path d={linePath} fill="none" stroke={T.violet} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        {points.map(([x, y], i) => counts[i] > 0 && <circle key={i} cx={x} cy={y} r="3" fill={T.sky} />)}
+      </svg>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: "6px" }}>
+        {days.map((d, i) => (i % 3 === 0 || i === days.length - 1) ? (
+          <span key={i} style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>{d.toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
+        ) : <span key={i} />)}
+      </div>
+    </div>
+  );
+};
+
+const LanguageDonut = ({ languages, totalLangCount }) => {
+  const size = 130, r = 46, cx = size / 2, cy = size / 2, circumference = 2 * Math.PI * r;
+  let offset = 0;
+  const colorList = [T.violet, T.sky, T.warn, T.success, T.danger, T.blue];
+
+  if (!languages.length) {
+    return <div style={{ fontSize: "12px", color: T.text3, padding: "20px 0", textAlign: "center" }}>No reviews yet — language breakdown will show up here.</div>;
+  }
+
+  return (
+    <div style={{ display: "flex", gap: "22px", alignItems: "center", flexWrap: "wrap" }}>
+      <svg viewBox={`0 0 ${size} ${size}`} style={{ width: "130px", height: "130px", flexShrink: 0 }}>
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(124,58,237,0.1)" strokeWidth="16" />
+        {languages.map(([lang, count], i) => {
+          const frac = count / totalLangCount;
+          const dash = frac * circumference;
+          const circle = (
+            <circle key={lang} cx={cx} cy={cy} r={r} fill="none" stroke={LANG_COLORS[lang] || colorList[i % colorList.length]}
+              strokeWidth="16" strokeDasharray={`${dash} ${circumference - dash}`} strokeDashoffset={-offset}
+              transform={`rotate(-90 ${cx} ${cy})`} strokeLinecap="butt" />
+          );
+          offset += dash;
+          return circle;
+        })}
+      </svg>
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        {languages.map(([lang, count], i) => (
+          <div key={lang} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12.5px" }}>
+            <span style={{ width: "9px", height: "9px", borderRadius: "3px", background: LANG_COLORS[lang] || colorList[i % colorList.length], flexShrink: 0 }} />
+            <span style={{ color: T.text1, fontWeight: "600", textTransform: "capitalize" }}>{lang}</span>
+            <span style={{ color: T.text3, fontFamily: T.mono }}>{Math.round((count / totalLangCount) * 100)}%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const RecentActivityList = ({ activity }) => {
+  if (!activity.length) {
+    return <div style={{ fontSize: "12px", color: T.text3, padding: "24px 0", textAlign: "center" }}>No activity yet — review or visualize some code to see it here.</div>;
+  }
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      {activity.slice(0, 6).map(a => (
+        <div key={`${a.kind}-${a.id}`} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", background: "rgba(255,255,255,0.02)", borderRadius: "10px", border: `1px solid ${T.border}` }}>
+          <div style={{ width: "30px", height: "30px", borderRadius: "8px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", fontWeight: "700", fontFamily: T.mono, background: a.kind === "review" ? "rgba(56,189,248,0.12)" : "rgba(168,85,247,0.14)", color: a.kind === "review" ? T.sky : T.violet, border: `1px solid ${a.kind === "review" ? "rgba(56,189,248,0.3)" : T.border2}` }}>
+            {a.kind === "review" ? "RV" : "VZ"}
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: "13px", fontWeight: "600", color: T.text1, textTransform: "capitalize" }}>
+              {a.kind === "review" ? `Reviewed ${a.language} code` : `Visualized a ${a.type}`}
+            </div>
+            <div style={{ fontSize: "11px", color: T.text3 }}>{new Date(a.createdAt).toLocaleString()}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const BadgeGrid = ({ badges }) => (
+  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: "10px" }}>
+    {badges.map(b => (
+      <div key={b.id} style={{ padding: "12px 14px", borderRadius: "12px", background: b.achieved ? "rgba(124,58,237,0.1)" : "rgba(255,255,255,0.02)", border: `1px solid ${b.achieved ? T.border2 : T.border}`, opacity: b.achieved ? 1 : 0.45 }}>
+        <div style={{ fontSize: "12.5px", fontWeight: "700", color: b.achieved ? T.text1 : T.text2 }}>{b.label}</div>
+        <div style={{ fontSize: "11px", color: T.text3, marginTop: "3px", lineHeight: "1.5" }}>{b.desc}</div>
+      </div>
+    ))}
+  </div>
+);
+
+const DashboardPage = ({ user, setPage }) => {
+  const { reviews, visualizations, activity, days, counts, streak, languages, totalLangCount, totalLines, badges } = useDashboardData(user);
+
+  if (!user) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", paddingTop: "60px", position: "relative", zIndex: 1 }}>
+        <div style={{ textAlign: "center", maxWidth: "360px", padding: "20px" }}>
+          <h2 style={{ fontSize: "20px", fontWeight: "700", marginBottom: "8px", color: T.text1 }}>Log in to see your dashboard</h2>
+          <p style={{ fontSize: "13px", color: T.text2, marginBottom: "20px" }}>Your dashboard tracks reviews and visualizations tied to your account.</p>
+          <button onClick={() => setPage("login")} style={{ padding: "10px 24px", borderRadius: "10px", fontWeight: "700", background: T.grad, color: "#fff", border: "none" }}>Log in</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", paddingTop: "80px", paddingBottom: "40px", position: "relative", zIndex: 1 }}>
+      <div className="container">
+        <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap", marginBottom: "28px", animation: "fadeUp 0.6s ease both" }}>
+          <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: T.grad, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "26px", fontWeight: "700", color: "#fff", flexShrink: 0 }}>
+            {user.name?.charAt(0).toUpperCase() || "U"}
+          </div>
+          <div style={{ flex: 1, minWidth: "200px" }}>
+            <h1 style={{ fontSize: "24px", fontWeight: "700", color: T.text1, letterSpacing: "-0.01em" }}>{user.name}</h1>
+            <p style={{ fontSize: "13px", color: T.text2 }}>{user.email} · Member since {new Date(user.joinedDate).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</p>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "24px", animation: "fadeUp 0.6s ease both 0.1s" }}>
+          <StatPill label="Total reviews" value={reviews.length} color={T.violet} />
+          <StatPill label="Visualizations" value={visualizations.length} color={T.sky} />
+          <StatPill label="Lines reviewed" value={totalLines} color={T.success} />
+          <StatPill label="Day streak" value={streak} color={T.warn} />
+        </div>
+
+        <div className="dash-grid" style={{ marginBottom: "16px", animation: "fadeUp 0.6s ease both 0.2s" }}>
+          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "18px" }}>Activity — last 14 days</h3>
+            <ActivityChart days={days} counts={counts} />
+          </div>
+          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Recent activity</h3>
+            <RecentActivityList activity={activity} />
+          </div>
+        </div>
+
+        <div className="dash-grid-rev" style={{ animation: "fadeUp 0.6s ease both 0.3s" }}>
+          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Top languages</h3>
+            <LanguageDonut languages={languages} totalLangCount={totalLangCount} />
+          </div>
+          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Badges</h3>
+            <BadgeGrid badges={badges} />
+          </div>
         </div>
       </div>
     </div>
@@ -927,6 +1250,7 @@ const App = () => {
     {page === "signup" && <AuthPage type="signup" setPage={setPageAndPersist} onAuth={onAuth} />}
     {page === "review" && <ReviewPage user={user} setPage={setPageAndPersist} />}
     {page === "visualize" && <VisualizerPage user={user} setPage={setPageAndPersist} />}
+    {page === "dashboard" && <DashboardPage user={user} setPage={setPageAndPersist} />}
     {page === "profile" && user && <ProfilePage user={user} onAuth={onAuth} />}
     {page === "history" && user && <HistoryPage user={user} />}
   </>);
@@ -938,7 +1262,7 @@ export default App;
 
 /*
 =============================================================================
-NOTES FOR VINIT
+NOTES :
 =============================================================================
 1) AUTH / HISTORY
    - Review and Visualizer both work with zero login now. History (localStorage
@@ -967,11 +1291,36 @@ NOTES FOR VINIT
      fidelity, tell me and I can sketch the architecture for it — it is a much
      bigger lift than the pattern-detection approach used here.
 
-3) RESPONSIVE
+3) VISUALIZER — array/stack/queue fix
+   - Array used to render as bar heights, which read like a bar/graph chart
+     instead of an array. Now renders as fixed-size boxes with the value
+     centered and the index below, same compare/swap/sorted color coding.
+   - Stack and Queue didn't exist before — any push/pop code just fell
+     through to the array sorter. Added detectStructureType branches
+     (\\bqueue\\b/enqueue/dequeue/.shift() → queue, \\bstack\\b/.pop() → stack),
+     stackSteps()/queueSteps() that push-then-pop or enqueue-then-dequeue
+     every extracted value, and StackViz/QueueViz — a vertical box tower
+     with a "top" pointer for stack, a horizontal box row with front/rear
+     labels for queue.
+
+4) RESPONSIVE
    - Breakpoints added at 900px (tablet: hamburger nav, single-column split
      panels) and 560px (small phones: 2-col stat grid). Test at those widths.
 
-4) If you share your Express backend (routes for /review, /visualize, /history,
+5) DASHBOARD (new)
+   - Added a Dashboard page, visible in the navbar and account dropdown only
+     when logged in (`{user && navItem("dashboard", "Dashboard")}`).
+   - Pulls activity straight from cp_reviews_<id> / cp_visualizations_<id> —
+     no new storage keys, no backend calls yet. Stats shown: total reviews,
+     visualizations, lines reviewed, day streak, a 14-day activity chart,
+     recent activity feed, a language breakdown donut, and threshold-based
+     badges (first review, 10+ reviews, 3+ languages, first visualization,
+     3-day streak).
+   - When you wire the real backend, point useDashboardData() at your
+     /history and /reviews endpoints instead of localStorage and this page
+     needs no other changes.
+
+6) If you share your Express backend (routes for /review, /visualize, /history,
    /auth) I can wire this frontend to hit the real endpoints instead of the
    mock functions above.
 =============================================================================
