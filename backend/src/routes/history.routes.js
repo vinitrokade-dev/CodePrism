@@ -6,16 +6,13 @@ const router = express.Router();
 
 // POST /history/save
 router.post("/save", verifyToken, async (req, res) => {
-  console.log("/review-history/save");
-  console.log("user:",req.user);
-  console.log("body",req,body)
   try {
     const { type, title, description, code, language, output, input } = req.body;
     if (!type || !title)
       return res.status(400).json({ success: false, message: "type and title are required" });
 
     const activity = await History.create({
-      userId:      req.user.userId,
+      userId:      req.user._id,
       type,
       title,
       description: description || "",
@@ -35,7 +32,7 @@ router.post("/save", verifyToken, async (req, res) => {
 router.get("/stats", verifyToken, async (req, res) => {
   try {
     const stats = await History.aggregate([
-      { $match: { userId: req.user.userId } },
+      { $match: { userId: req.user._id } },
       { $group: { _id: "$type", count: { $sum: 1 } } },
       { $sort: { count: -1 } },
     ]);
@@ -52,7 +49,7 @@ router.get("/", verifyToken, async (req, res) => {
     const page  = Math.max(1, parseInt(req.query.page)  || 1);
     const limit = Math.min(50, parseInt(req.query.limit) || 20);
     const skip  = (page - 1) * limit;
-    const filter = { userId: req.user.userId };
+    const filter = { userId: req.user._id };
 
     if (req.query.type)   filter.type = req.query.type;
     if (req.query.search) {
@@ -78,7 +75,7 @@ router.get("/", verifyToken, async (req, res) => {
 // DELETE /history  ← clear all; MUST be before /:id
 router.delete("/", verifyToken, async (req, res) => {
   try {
-    await History.deleteMany({ userId: req.user.userId });
+    await History.deleteMany({ userId: req.user._id });
     return res.status(200).json({ success: true, message: "All history cleared" });
   } catch (err) {
     console.error("History clear error:", err);
@@ -91,7 +88,7 @@ router.delete("/:id", verifyToken, async (req, res) => {
   try {
     const activity = await History.findOneAndDelete({
       _id:    req.params.id,
-      userId: req.user.userId,
+      userId: req.user._id,
     });
     if (!activity)
       return res.status(404).json({ success: false, message: "Activity not found" });

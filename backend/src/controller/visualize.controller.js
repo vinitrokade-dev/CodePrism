@@ -40,15 +40,11 @@ async function executeJavaScript(code) {
   };
   
   try {
-    const wrappedCode = `
-      try {
-        ${code}
+    const wrappedCode = `try {${code}
       } catch (error) {
         console.error('Runtime Error:', error.message);
         console.error(error.stack);
-      }
-    `;
-    
+      };`
     const context = vm.createContext(sandbox);
     const script = new vm.Script(wrappedCode);
     script.runInContext(context, { timeout: 5000 });
@@ -68,7 +64,6 @@ async function executeJavaScript(code) {
     };
   }
 }
-
 export const visualizeCode = async (req, res) => {
   try {
     const { code, language } = req.body;
@@ -201,6 +196,7 @@ Return ONLY valid JSON. No markdown, no backticks.
       model: "llama-3.3-70b-versatile",
       messages: [{ role: "user", content: prompt }],
       temperature: 0.1,
+      response_format:{type:"json_object"},
       max_tokens: 4000,
     });
 

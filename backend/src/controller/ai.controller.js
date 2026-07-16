@@ -2,6 +2,7 @@ import { generateContent } from "../service/ai.service.js";
 import fs from "fs";
 import path from "path";
 import CodeReview from "../models/codeReview.model.js";
+import History from "../models/history.model.js";
 
 const outputDir = path.resolve("outputs");
 if (!fs.existsSync(outputDir)) {
@@ -55,9 +56,30 @@ export const getResponse = async (req, res) => {
       review: response,
       language: ext,
       status: "reviewed",
-      userId: req.user?._id || null, // ← links review to user if logged in
+      userId: req.user?._id || null, // req.user is a full Mongoose User doc — id lives at ._id
     });
     await review.save();
+
+    // Also log this activity in History — but only if the user is logged in,
+    // since History.userId is required (guests have no userId to attach).
+    if (req.user?._id) {
+      try {
+        await History.create({
+          userId:      req.user._id,
+          type:        "review",
+          title:       `Code review — ${ext}`,
+          description: prompt.slice(0, 200), // short preview, avoid huge docs
+          code:        prompt,
+          language:    ext,
+          output:      response,
+          input:       prompt,
+        });
+      } catch (historyErr) {
+        // Don't fail the whole request if history logging fails —
+        // the review itself already saved successfully above.
+        console.error("History save error (non-fatal):", historyErr);
+      }
+    }
 
     res.json({
       success: true,                  // ← added so frontend can check this

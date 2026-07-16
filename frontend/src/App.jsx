@@ -20,55 +20,50 @@ const LANGUAGES = ["javascript", "python", "typescript", "java", "html", "css", 
 const EXT_MAP = { javascript: "js", typescript: "ts", python: "py", cpp: "cpp", java: "java", html: "html", css: "css", sql: "sql", bash: "sh", json: "json" };
 const PERSISTENT_PAGES = ["review", "visualize", "profile", "history", "dashboard"];
 
-const mockUser = { id: "1", name: "Alex Developer", email: "alex@example.com", bio: "Full-stack developer passionate about clean code", joinedDate: "2024-01-15" };
-
-const mockReviewsMap = {
-  javascript: `## Code Review Summary
-- **Bugs**: No critical bugs found
-- **Improvements**: Consider adding input validation
-- **Best Practices**: Good use of const/let, but could benefit from JSDoc comments
-- **Performance**: Code is efficient for its purpose
-- **Readability**: Well-structured and easy to follow`,
-  python: `## Code Review Summary
-- **Bugs**: Handle edge cases (empty inputs)
-- **Improvements**: Use type hints for better clarity
-- **Best Practices**: Follow PEP 8 naming conventions
-- **Performance**: Good, consider using list comprehensions
-- **Readability**: Clean and readable`,
-  default: `## Code Review Summary
-- **Overall Assessment**: Good structure and logic
-- **Suggestions**: Add more comments for complex sections
-- **Potential Issues**: Consider error handling
-- **Style**: Consistent formatting throughout`
-};
-
 // =========================================================================
-// MOCK AUTH (localStorage-backed "users table" so signup/login are consistent
-// without a real backend — swap this out for real API calls, see notes at
-// the bottom of this file)
+// API LAYER — talks to the real Express backend. Change API_BASE if your
+// server runs somewhere other than localhost:3000.
 // =========================================================================
-const AuthStore = {
-  getUsers() { try { return JSON.parse(localStorage.getItem("cp_users") || "[]"); } catch { return []; } },
-  saveUsers(u) { localStorage.setItem("cp_users", JSON.stringify(u)); },
+const API_BASE = "http://localhost:3000";
+
+function getToken() {
+  return localStorage.getItem("cp_token");
+}
+
+async function apiFetch(path, options = {}) {
+  const token = getToken();
+  const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  } catch (networkErr) {
+    throw new Error(`Can't reach the server at ${API_BASE}. Is your backend running?`);
+  }
+
+  let data = null;
+  try { data = await res.json(); } catch { /* no/invalid JSON body */ }
+
+  if (!res.ok) {
+    const message = (data && (data.message || data.error)) || `Request failed (${res.status})`;
+    throw new Error(message);
+  }
+  return data;
+}
+
+const AuthAPI = {
   signup(name, email, password) {
-    const users = this.getUsers();
-    if (users.some(u => u.email === email)) return { error: "An account with this email already exists." };
-    const user = { id: String(Date.now()), name, email, password, bio: "", joinedDate: new Date().toISOString() };
-    users.push(user);
-    this.saveUsers(users);
-    return { user };
+    return apiFetch("/auth/signup", { method: "POST", body: JSON.stringify({ name, email, password }) });
   },
   login(email, password) {
-    const users = this.getUsers();
-    const found = users.find(u => u.email === email && u.password === password);
-    if (!found) return { error: "Invalid email or password." };
-    return { user: found };
+    return apiFetch("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
   },
-  update(updatedUser) {
-    const users = this.getUsers().map(u => u.id === updatedUser.id ? { ...u, ...updatedUser } : u);
-    this.saveUsers(users);
-  }
 };
+
+function buildReviewPrompt(code, lang) {
+  return `Review this ${lang} code. Identify bugs, suggest improvements, note best practices, comment on performance, and comment on readability. Format the response in markdown using "##" section headers and "- " bullet points.\n\nLanguage: ${lang}\n\nCode:\n${code}`;
+}
 
 // =========================================================================
 // GLOBAL STYLES (fonts, resets, responsive helpers)
@@ -247,11 +242,11 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
 };
 
 // =========================================================================
-// HOME PAGE (quote removed, responsive grid)
+// HOME PAGE
 // =========================================================================
 const HomePage = ({ setPage }) => {
   const features = [
-    { icon: "", title: "AI Code Review", desc: "Instant review — bugs, best practices, performance across 18+ languages.", page: "review", live: true },
+    { icon: "", title: "AI Code Review", desc: "Instant review — bugs, best practices, performance across 10+ languages.", page: "review", live: true },
     { icon: "", title: "Code Visualizer", desc: "Watch data structures come alive — arrays, trees, graphs and linked lists.", page: "visualize", live: true },
     { icon: "", title: "Code Converter", desc: "Translate between languages — Python to JS, Java to Go, and more.", live: false },
     { icon: "", title: "Doc Generator", desc: "Auto-generate README, inline comments, and API docs from your codebase.", live: false },
@@ -315,7 +310,6 @@ const HomePage = ({ setPage }) => {
   );
 };
 
-// small ambient looping preview of the visualizer on the homepage, replacing the old quote card
 const MiniVisualizerPreview = () => {
   const [i, setI] = useState(0);
   const bars = [4, 7, 2, 6, 3];
@@ -334,7 +328,7 @@ const MiniVisualizerPreview = () => {
 };
 
 // =========================================================================
-// AUTH PAGE (real localStorage user registry)
+// AUTH PAGE — real calls to POST /auth/signup and /auth/login
 // =========================================================================
 const AuthPage = ({ type, setPage, onAuth }) => {
   const [form, setForm] = useState({ email: "", password: "", name: "" });
@@ -344,15 +338,21 @@ const AuthPage = ({ type, setPage, onAuth }) => {
 
   const handleSubmit = async () => {
     if (!form.email || !form.password || (!isLogin && !form.name)) { setError("Please fill in all fields"); return; }
+    if (!isLogin && form.password.length < 8) { setError("Password must be at least 8 characters"); return; }
     setLoading(true); setError("");
-    setTimeout(() => {
-      const result = isLogin ? AuthStore.login(form.email, form.password) : AuthStore.signup(form.name, form.email, form.password);
-      if (result.error) { setError(result.error); setLoading(false); return; }
-      localStorage.setItem("cp_current_user", JSON.stringify(result.user));
-      onAuth(result.user);
+    try {
+      const data = isLogin
+        ? await AuthAPI.login(form.email, form.password)
+        : await AuthAPI.signup(form.name, form.email, form.password);
+      localStorage.setItem("cp_token", data.token);
+      localStorage.setItem("cp_current_user", JSON.stringify(data.user));
+      onAuth(data.user);
       setPage("home");
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   const inputStyle = { width: "100%", padding: "13px 16px", borderRadius: "10px", background: T.bgInput, border: `1px solid ${T.border}`, color: T.text1, fontSize: "14px", display: "block", marginBottom: "14px" };
@@ -396,7 +396,8 @@ const LoginToSaveBanner = ({ setPage }) => (
 );
 
 // =========================================================================
-// REVIEW PAGE (history only saved when logged in)
+// REVIEW PAGE — POST /ai/get-review { prompt }. Backend logs History/CodeReview
+// automatically when logged in, so no extra save call is needed here.
 // =========================================================================
 const ReviewPage = ({ user, setPage }) => {
   const [code, setCode] = useState(`// Paste your code here and click Review\nfunction greet(name) {\n  console.log("Hello, " + name)\n}\n\ngreet("World");`);
@@ -419,18 +420,17 @@ const ReviewPage = ({ user, setPage }) => {
   const handleReview = async () => {
     if (!code.trim()) return;
     setLoading(true); setReview(""); setError("");
-    setTimeout(() => {
-      const mockResponse = mockReviewsMap[lang] || mockReviewsMap.default;
-      setReview(mockResponse);
-      if (user) {
-        const key = `cp_reviews_${user.id}`;
-        const saved = JSON.parse(localStorage.getItem(key) || "[]");
-        const newReview = { id: Date.now(), language: lang, code, review: mockResponse, createdAt: new Date().toISOString(), lines };
-        const updated = [newReview, ...saved].slice(0, 20);
-        localStorage.setItem(key, JSON.stringify(updated));
-      }
+    try {
+      const data = await apiFetch("/ai/get-review", {
+        method: "POST",
+        body: JSON.stringify({ prompt: buildReviewPrompt(code, lang) }),
+      });
+      setReview(data.response || "No review returned.");
+    } catch (err) {
+      setError(err.message || "Review failed. Is the backend running?");
+    } finally {
       setLoading(false);
-    }, 1200);
+    }
   };
 
   const renderReview = (text) => text.split("\n").map((line, i) => {
@@ -484,293 +484,120 @@ const ReviewPage = ({ user, setPage }) => {
 };
 
 // =========================================================================
-// VISUALIZER ENGINE — detects the data structure the pasted code is about,
-// pulls the real numbers/edges out of it where possible, actually runs the
-// matching algorithm, and animates every step. See notes at bottom of file
-// re: the difference between this and literally line-stepping arbitrary code.
+// VISUALIZER RENDER COMPONENTS — consume the shape returned by the real
+// POST /api/visualize endpoint (Groq-generated JSON: result.type, result.data,
+// result.steps). Schema is only fully specified by the backend prompt for
+// "array" and "graph"; everything else falls back to GenericStepViz so a
+// loosely-shaped AI response still renders something useful instead of a
+// blank screen.
 // =========================================================================
-
-function extractNumberArray(code) {
-  const matches = [...code.matchAll(/\[\s*(-?\d+(?:\s*,\s*-?\d+)+)\s*\]/g)];
-  if (matches.length) {
-    const nums = matches[0][1].split(",").map(n => parseInt(n.trim(), 10));
-    if (nums.length >= 2 && nums.length <= 10) return nums;
-  }
-  return [5, 3, 8, 1, 9, 2];
-}
-
-function detectStructureType(code) {
-  const c = code.toLowerCase();
-  if (/(graph|adjacency|bfs|dfs|breadth[\s-]?first|depth[\s-]?first)/.test(c)) return "graph";
-  if (/(treenode|binary\s*tree|bst|inorder|preorder|postorder|\.left\b|\.right\b)/.test(c)) return "tree";
-  if (/(listnode|linkedlist|linked\s*list|\.next\b|head\s*=)/.test(c)) return "linkedlist";
-  if (/\bqueue\b|enqueue|dequeue|\.shift\(\)/.test(c)) return "queue";
-  if (/\bstack\b|\.pop\(\)/.test(c)) return "stack";
-  return "array";
-}
-
-// ---- Array (sorting) ----
-function bubbleSortSteps(input) {
-  const arr = [...input];
-  const steps = [{ array: [...arr], compare: [], swap: [], sorted: [] }];
-  const n = arr.length;
-  const sorted = [];
-  for (let i = 0; i < n - 1; i++) {
-    for (let j = 0; j < n - i - 1; j++) {
-      steps.push({ array: [...arr], compare: [j, j + 1], swap: [], sorted: [...sorted] });
-      if (arr[j] > arr[j + 1]) {
-        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
-        steps.push({ array: [...arr], compare: [], swap: [j, j + 1], sorted: [...sorted] });
-      }
-    }
-    sorted.unshift(n - i - 1);
-  }
-  sorted.unshift(0);
-  steps.push({ array: [...arr], compare: [], swap: [], sorted: arr.map((_, idx) => idx) });
-  return steps;
-}
-
-const ArrayViz = ({ step }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", justifyContent: "center", padding: "10px" }}>
-    {step.array.map((v, idx) => {
-      const isCompare = step.compare.includes(idx);
-      const isSwap = step.swap.includes(idx);
-      const isSorted = step.sorted.includes(idx);
-      const color = isSwap ? T.danger : isCompare ? T.warn : isSorted ? T.success : T.violet;
-      return (
-        <div key={idx} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-          <div style={{ width: "56px", height: "56px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "17px", background: `${color}22`, border: `2px solid ${color}`, color: T.text1, transition: "all 0.35s ease", boxShadow: (isSwap || isCompare) ? `0 0 14px ${color}66` : "none" }}>{v}</div>
-          <span style={{ fontFamily: T.mono, fontSize: "10px", color: T.text3 }}>{idx}</span>
-        </div>
-      );
-    })}
-  </div>
-);
-
-// ---- Linked List ----
-function linkedListSteps(values) {
-  const steps = [];
-  for (let i = -1; i < values.length; i++) {
-    steps.push({ values, currentIndex: i, visited: values.slice(0, Math.max(i, 0)).map((_, idx) => idx) });
-  }
-  return steps;
-}
-
-const LinkedListViz = ({ step }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", padding: "20px 10px" }}>
-    {step.values.map((v, idx) => {
-      const isCurrent = idx === step.currentIndex;
-      const visited = step.visited.includes(idx);
-      return (
-        <React.Fragment key={idx}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-            {isCurrent && <div style={{ fontSize: "10px", color: T.sky, fontFamily: T.mono }}>current</div>}
-            <div style={{ width: "56px", height: "56px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "15px", background: isCurrent ? T.grad : visited ? "rgba(32,217,160,0.15)" : "rgba(124,58,237,0.12)", border: `2px solid ${isCurrent ? T.sky : visited ? T.success : T.border2}`, color: T.text1, transition: "all 0.35s ease" }}>{v}</div>
-          </div>
-          {idx < step.values.length - 1 && <div style={{ color: T.text3, fontSize: "20px" }}>→</div>}
-        </React.Fragment>
-      );
-    })}
-    <div style={{ color: T.text3, fontSize: "12px", fontFamily: T.mono, marginLeft: "6px" }}>null</div>
-  </div>
-);
-
-// ---- Stack (LIFO) — pushes every extracted value on, then pops them all off ----
-function stackSteps(values) {
-  const steps = [{ stack: [], action: "start", value: null }];
-  const s = [];
-  values.forEach(v => { s.push(v); steps.push({ stack: [...s], action: "push", value: v }); });
-  while (s.length) { const v = s.pop(); steps.push({ stack: [...s], action: "pop", value: v }); }
-  steps.push({ stack: [...s], action: "done", value: null });
-  return steps;
-}
-
-const StackViz = ({ step }) => (
-  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
-    <div style={{ fontSize: "12px", fontFamily: T.mono, color: step.action === "push" ? T.success : step.action === "pop" ? T.danger : T.text3, height: "16px" }}>
-      {step.action === "push" && `push(${step.value})`}
-      {step.action === "pop" && `pop() → ${step.value}`}
-      {step.action === "start" && "empty stack"}
-      {step.action === "done" && "stack empty"}
-    </div>
-    <div style={{ display: "flex", flexDirection: "column-reverse", gap: "6px", minHeight: "60px", position: "relative" }}>
-      {step.stack.length === 0 && <div style={{ width: "76px", height: "50px", borderRadius: "8px", border: `2px dashed ${T.border2}` }} />}
-      {step.stack.map((v, idx) => {
-        const isTop = idx === step.stack.length - 1;
-        return (
-          <div key={idx} style={{ width: "76px", height: "46px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "16px", background: isTop ? "rgba(56,189,248,0.15)" : "rgba(124,58,237,0.12)", border: `2px solid ${isTop ? T.sky : T.border2}`, color: T.text1, transition: "all 0.3s ease", position: "relative" }}>
-            {v}
-            {isTop && <span style={{ position: "absolute", right: "-52px", fontSize: "10px", color: T.sky, fontFamily: T.mono, whiteSpace: "nowrap" }}>← top</span>}
-          </div>
-        );
-      })}
-    </div>
-  </div>
-);
-
-// ---- Queue (FIFO) — enqueues every extracted value, then dequeues them all ----
-function queueSteps(values) {
-  const steps = [{ queue: [], action: "start", value: null }];
-  const q = [];
-  values.forEach(v => { q.push(v); steps.push({ queue: [...q], action: "enqueue", value: v }); });
-  while (q.length) { const v = q.shift(); steps.push({ queue: [...q], action: "dequeue", value: v }); }
-  steps.push({ queue: [...q], action: "done", value: null });
-  return steps;
-}
-
-const QueueViz = ({ step }) => (
-  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px" }}>
-    <div style={{ fontSize: "12px", fontFamily: T.mono, color: step.action === "enqueue" ? T.success : step.action === "dequeue" ? T.danger : T.text3, height: "16px" }}>
-      {step.action === "enqueue" && `enqueue(${step.value})`}
-      {step.action === "dequeue" && `dequeue() → ${step.value}`}
-      {step.action === "start" && "empty queue"}
-      {step.action === "done" && "queue empty"}
-    </div>
-    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-      <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>front</span>
-      {step.queue.length === 0 && <div style={{ width: "56px", height: "56px", borderRadius: "8px", border: `2px dashed ${T.border2}` }} />}
-      {step.queue.map((v, idx) => {
-        const isFront = idx === 0;
-        return (
-          <div key={idx} style={{ width: "56px", height: "56px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "16px", background: isFront ? "rgba(56,189,248,0.15)" : "rgba(124,58,237,0.12)", border: `2px solid ${isFront ? T.sky : T.border2}`, color: T.text1, transition: "all 0.3s ease" }}>{v}</div>
-        );
-      })}
-      <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>rear</span>
-    </div>
-  </div>
-);
-
-// ---- Binary Tree ----
-function buildBstSteps(values) {
-  let root = null;
-  const steps = [];
-  function insert(node, val, path) {
-    if (!node) return { id: val + "-" + Math.random().toString(36).slice(2, 6), val, left: null, right: null };
-    if (val < node.val) node.left = insert(node.left, val, [...path, "L"]);
-    else node.right = insert(node.right, val, [...path, "R"]);
-    return node;
-  }
-  const cloneTree = (n) => n ? { ...n, left: cloneTree(n.left), right: cloneTree(n.right) } : null;
-  values.forEach(v => {
-    root = insert(root, v, []);
-    steps.push({ tree: cloneTree(root), highlight: v, phase: "insert" });
-  });
-  // inorder traversal pass
-  const order = [];
-  (function inorder(n) { if (!n) return; inorder(n.left); order.push(n.val); inorder(n.right); })(root);
-  order.forEach(v => steps.push({ tree: cloneTree(root), highlight: v, phase: "traverse", order: [...order] }));
-  return steps;
-}
-
-function layoutTree(node, depth, xMin, xMax, positions) {
-  if (!node) return;
-  const x = (xMin + xMax) / 2;
-  positions[node.val] = { x, y: depth * 70 + 30 };
-  layoutTree(node.left, depth + 1, xMin, x, positions);
-  layoutTree(node.right, depth + 1, x, xMax, positions);
-}
-
-const TreeViz = ({ step }) => {
-  const positions = {};
-  layoutTree(step.tree, 0, 20, 380, positions);
-  const edges = [];
-  (function collect(n) {
-    if (!n) return;
-    if (n.left) edges.push([n.val, n.left.val]);
-    if (n.right) edges.push([n.val, n.right.val]);
-    collect(n.left); collect(n.right);
-  })(step.tree);
-  const nodes = [];
-  (function collect(n) { if (!n) return; nodes.push(n); collect(n.left); collect(n.right); })(step.tree);
-
+const GenericStepViz = ({ step }) => {
+  if (!step) return null;
+  const vars = step.variables && typeof step.variables === "object" ? Object.entries(step.variables) : [];
   return (
-    <svg viewBox="0 0 400 260" style={{ width: "100%", height: "260px" }}>
-      {edges.map(([a, b], i) => (
-        <line key={i} x1={positions[a].x} y1={positions[a].y} x2={positions[b].x} y2={positions[b].y} stroke={T.border2} strokeWidth="2" />
-      ))}
-      {nodes.map(n => {
-        const isHighlight = n.val === step.highlight;
-        const traversed = step.order && step.order.includes(n.val) && step.order.indexOf(n.val) <= step.order.indexOf(step.highlight);
-        const fill = isHighlight ? T.sky : traversed ? T.success : T.violet;
-        return (
-          <g key={n.id} style={{ transition: "all 0.35s ease" }}>
-            <circle cx={positions[n.val].x} cy={positions[n.val].y} r="18" fill={fill} opacity={isHighlight ? 1 : 0.85} style={{ transition: "all 0.35s ease" }} />
-            <text x={positions[n.val].x} y={positions[n.val].y + 5} textAnchor="middle" fontSize="13" fontFamily={T.mono} fill="#05050f" fontWeight="700">{n.val}</text>
-          </g>
-        );
-      })}
-    </svg>
+    <div style={{ width: "100%" }}>
+      {step.description && <div style={{ color: T.text1, fontSize: "13px", marginBottom: "12px", lineHeight: "1.6" }}>{step.description}</div>}
+      {step.output && <div style={{ fontFamily: T.mono, fontSize: "12px", color: T.sky, background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.2)", borderRadius: "8px", padding: "8px 12px", marginBottom: "12px" }}>→ {String(step.output)}</div>}
+      {vars.length > 0 && (
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          {vars.map(([k, v]) => (
+            <div key={k} style={{ fontFamily: T.mono, fontSize: "11px", color: T.text2, background: "rgba(124,58,237,0.08)", border: `1px solid ${T.border}`, borderRadius: "6px", padding: "4px 10px" }}>
+              <span style={{ color: T.violet }}>{k}</span> = {JSON.stringify(v)}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
-// ---- Graph (BFS) ----
-function buildGraph(code) {
-  const objMatch = code.match(/\{[^{}]*:\s*\[[^\]]*\][^{}]*\}/);
-  if (objMatch) {
-    try {
-      const jsonish = objMatch[0].replace(/(\w+)\s*:/g, '"$1":').replace(/'/g, '"');
-      const parsed = JSON.parse(jsonish);
-      const nodes = Object.keys(parsed);
-      if (nodes.length >= 3) return parsed;
-    } catch (e) { /* fall through to default */ }
-  }
-  return { A: ["B", "C"], B: ["A", "D", "E"], C: ["A", "F"], D: ["B"], E: ["B", "F"], F: ["C", "E"] };
-}
+const ArrayVizBE = ({ step }) => {
+  const arr = step?.arrayState || [];
+  const hi = step?.highlightIndices || [];
+  const color = (idx) => hi.includes(idx) ? (step.swapped ? T.danger : T.warn) : T.violet;
+  return (
+    <div style={{ width: "100%" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", justifyContent: "center", padding: "10px" }}>
+        {arr.map((v, idx) => (
+          <div key={idx} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+            <div style={{ width: "56px", height: "56px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "17px", background: `${color(idx)}22`, border: `2px solid ${color(idx)}`, color: T.text1, transition: "all 0.35s ease" }}>{v}</div>
+            <span style={{ fontFamily: T.mono, fontSize: "10px", color: T.text3 }}>{idx}</span>
+          </div>
+        ))}
+      </div>
+      <GenericStepViz step={step} />
+    </div>
+  );
+};
 
-function bfsSteps(graph) {
-  const nodes = Object.keys(graph);
-  const start = nodes[0];
-  const visited = new Set([start]);
-  const queue = [start];
-  const steps = [{ visited: [...visited], current: null, queue: [...queue], edge: null }];
-  while (queue.length) {
-    const node = queue.shift();
-    steps.push({ visited: [...visited], current: node, queue: [...queue], edge: null });
-    for (const neigh of graph[node] || []) {
-      if (!visited.has(neigh)) {
-        visited.add(neigh);
-        queue.push(neigh);
-        steps.push({ visited: [...visited], current: node, queue: [...queue], edge: [node, neigh] });
-      }
-    }
-  }
-  return { steps, nodes };
-}
+const StackVizBE = ({ step }) => {
+  const stack = step?.stackState || [];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px", width: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "column-reverse", gap: "6px", minHeight: "60px" }}>
+        {stack.length === 0 && <div style={{ width: "76px", height: "50px", borderRadius: "8px", border: `2px dashed ${T.border2}` }} />}
+        {stack.map((v, idx) => {
+          const isTop = idx === stack.length - 1;
+          return (
+            <div key={idx} style={{ width: "76px", height: "46px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "16px", background: isTop ? "rgba(56,189,248,0.15)" : "rgba(124,58,237,0.12)", border: `2px solid ${isTop ? T.sky : T.border2}`, color: T.text1 }}>{v}</div>
+          );
+        })}
+      </div>
+      <GenericStepViz step={step} />
+    </div>
+  );
+};
 
-const GraphViz = ({ graph, nodes, step }) => {
-  const R = 100, cx = 150, cy = 130;
-  const positions = {};
-  nodes.forEach((n, i) => {
-    const angle = (i / nodes.length) * 2 * Math.PI - Math.PI / 2;
-    positions[n] = { x: cx + R * Math.cos(angle), y: cy + R * Math.sin(angle) };
-  });
-  const edges = [];
-  nodes.forEach(n => (graph[n] || []).forEach(m => {
-    if (!edges.some(([a, b]) => (a === n && b === m) || (a === m && b === n))) edges.push([n, m]);
-  }));
+const QueueVizBE = ({ step }) => {
+  const queue = step?.queueState || [];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "14px", width: "100%" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>front</span>
+        {queue.length === 0 && <div style={{ width: "56px", height: "56px", borderRadius: "8px", border: `2px dashed ${T.border2}` }} />}
+        {queue.map((v, idx) => (
+          <div key={idx} style={{ width: "56px", height: "56px", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: T.mono, fontWeight: "700", fontSize: "16px", background: idx === 0 ? "rgba(56,189,248,0.15)" : "rgba(124,58,237,0.12)", border: `2px solid ${idx === 0 ? T.sky : T.border2}`, color: T.text1 }}>{v}</div>
+        ))}
+        <span style={{ fontSize: "10px", color: T.text3, fontFamily: T.mono }}>rear</span>
+      </div>
+      <GenericStepViz step={step} />
+    </div>
+  );
+};
+
+// Graph (and tree, when it shares the nodes/edges shape) — uses the x/y
+// coordinates the AI itself returned, rather than re-deriving a layout.
+const GraphVizBE = ({ data, step }) => {
+  const nodes = data?.nodes || [];
+  const edges = data?.edges || [];
+  const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const visited = step?.visitedNodes || [];
+  const currentEdge = step?.currentEdge;
 
   return (
-    <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "center" }}>
-      <svg viewBox="0 0 300 260" style={{ width: "280px", height: "260px", flexShrink: 0 }}>
-        {edges.map(([a, b], i) => {
-          const isActive = step.edge && ((step.edge[0] === a && step.edge[1] === b) || (step.edge[0] === b && step.edge[1] === a));
-          return <line key={i} x1={positions[a].x} y1={positions[a].y} x2={positions[b].x} y2={positions[b].y} stroke={isActive ? T.sky : T.border2} strokeWidth={isActive ? 3 : 2} style={{ transition: "all 0.3s ease" }} />;
+    <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", alignItems: "center", width: "100%" }}>
+      <svg viewBox="0 0 600 300" style={{ width: "100%", maxWidth: "420px", height: "220px", flexShrink: 0 }}>
+        {edges.map((e, i) => {
+          const a = nodeById[e.from], b = nodeById[e.to];
+          if (!a || !b) return null;
+          const isActive = currentEdge && ((currentEdge.from === e.from && currentEdge.to === e.to) || (currentEdge.from === e.to && currentEdge.to === e.from));
+          return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={isActive ? T.sky : T.border2} strokeWidth={isActive ? 3 : 2} style={{ transition: "all 0.3s ease" }} />;
         })}
         {nodes.map(n => {
-          const isCurrent = n === step.current;
-          const visited = step.visited.includes(n);
-          const fill = isCurrent ? T.sky : visited ? T.success : T.violet;
+          const isVisited = visited.includes(n.id);
+          const isCurrent = currentEdge && currentEdge.to === n.id;
+          const fill = isCurrent ? T.sky : isVisited ? T.success : T.violet;
           return (
-            <g key={n}>
-              <circle cx={positions[n].x} cy={positions[n].y} r="20" fill={fill} opacity={isCurrent ? 1 : 0.85} style={{ transition: "all 0.35s ease" }} />
-              <text x={positions[n].x} y={positions[n].y + 5} textAnchor="middle" fontSize="13" fontFamily={T.mono} fill="#05050f" fontWeight="700">{n}</text>
+            <g key={n.id}>
+              <circle cx={n.x} cy={n.y} r="18" fill={fill} opacity={isVisited || isCurrent ? 1 : 0.6} style={{ transition: "all 0.35s ease" }} />
+              <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="12" fontFamily={T.mono} fill="#05050f" fontWeight="700">{n.label ?? n.id}</text>
             </g>
           );
         })}
       </svg>
-      <div style={{ fontFamily: T.mono, fontSize: "12px", color: T.text2 }}>
-        <div style={{ marginBottom: "10px" }}><span style={{ color: T.text3 }}>visiting: </span><span style={{ color: T.sky }}>{step.current ?? "—"}</span></div>
-        <div><span style={{ color: T.text3 }}>queue: </span><span style={{ color: T.text1 }}>[{step.queue.join(", ")}]</span></div>
+      <div style={{ flex: 1, minWidth: "160px" }}>
+        {step?.queue && <div style={{ fontFamily: T.mono, fontSize: "12px", color: T.text2, marginBottom: "10px" }}><span style={{ color: T.text3 }}>queue: </span>[{step.queue.join(", ")}]</div>}
+        <GenericStepViz step={step} />
       </div>
     </div>
   );
@@ -778,93 +605,105 @@ const GraphViz = ({ graph, nodes, step }) => {
 
 const VisualizerPage = ({ user, setPage }) => {
   const [code, setCode] = useState(`// Bubble Sort — try editing the array!\nfunction bubbleSort(arr) {\n  const n = arr.length;\n  for (let i = 0; i < n - 1; i++) {\n    for (let j = 0; j < n - i - 1; j++) {\n      if (arr[j] > arr[j+1]) {\n        [arr[j], arr[j+1]] = [arr[j+1], arr[j]];\n      }\n    }\n  }\n  return arr;\n}\n\nconst array = [5, 3, 8, 1, 9, 2];\nbubbleSort(array);`);
+  const [lang, setLang] = useState("javascript");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null); // { type, steps, extra }
+  const [result, setResult] = useState(null); // { type, language, title, description, data, steps }
+  const [error, setError] = useState("");
   const [curStep, setCurStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const playRef = useRef(null);
 
-  const handleVisualize = () => {
+  const handleVisualize = async () => {
     if (!code.trim()) return;
-    setLoading(true); setResult(null); setPlaying(false);
-    setTimeout(() => {
-      const type = detectStructureType(code);
-      let steps, extra = {};
-      if (type === "array") {
-        steps = bubbleSortSteps(extractNumberArray(code));
-      } else if (type === "linkedlist") {
-        steps = linkedListSteps(extractNumberArray(code));
-      } else if (type === "tree") {
-        steps = buildBstSteps(extractNumberArray(code));
-      } else if (type === "stack") {
-        steps = stackSteps(extractNumberArray(code));
-      } else if (type === "queue") {
-        steps = queueSteps(extractNumberArray(code));
-      } else {
-        const graph = buildGraph(code);
-        const { steps: s, nodes } = bfsSteps(graph);
-        steps = s; extra = { graph, nodes };
-      }
-      setResult({ type, steps, extra });
+    setLoading(true); setResult(null); setPlaying(false); setError("");
+    try {
+      const data = await apiFetch("/api/visualize", {
+        method: "POST",
+        body: JSON.stringify({ code, language: lang }),
+      });
+      setResult(data);
       setCurStep(0);
       if (user) {
-        const key = `cp_visualizations_${user.id}`;
-        const saved = JSON.parse(localStorage.getItem(key) || "[]");
-        const entry = { id: Date.now(), type, createdAt: new Date().toISOString(), stepCount: steps.length };
-        localStorage.setItem(key, JSON.stringify([entry, ...saved].slice(0, 20)));
+        try {
+          await apiFetch("/history/save", {
+            method: "POST",
+            body: JSON.stringify({
+              type: "visualize",
+              title: `Visualization — ${data.type}`,
+              description: data.description || "",
+              code,
+              language: lang,
+            }),
+          });
+        } catch (histErr) {
+          console.error("History save (visualize) failed:", histErr);
+        }
       }
+    } catch (err) {
+      setError(err.message || "Visualization failed. Is the backend running?");
+    } finally {
       setLoading(false);
-    }, 900);
+    }
   };
 
   useEffect(() => {
-    if (playing && result) {
+    if (playing && result?.steps?.length) {
       playRef.current = setInterval(() => {
         setCurStep(s => {
           if (s >= result.steps.length - 1) { setPlaying(false); return s; }
           return s + 1;
         });
-      }, 700);
+      }, 900);
     }
     return () => clearInterval(playRef.current);
   }, [playing, result]);
 
-  const step = result?.steps?.[curStep];
-  const typeLabel = { array: "Array · Sorting", linkedlist: "Linked List · Traversal", tree: "Binary Tree · Insert & Inorder", stack: "Stack · Push & Pop (LIFO)", queue: "Queue · Enqueue & Dequeue (FIFO)", graph: "Graph · Breadth-First Search" };
+  const steps = result?.steps || [];
+  const step = steps[curStep];
+  const hasNodes = !!(result?.data?.nodes && result?.data?.edges);
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", paddingTop: "60px", position: "relative", zIndex: 1 }}>
       {!user && <div style={{ padding: "10px 16px 0" }}><LoginToSaveBanner setPage={setPage} /></div>}
       <div style={{ height: "52px", background: "rgba(8,6,20,0.98)", borderBottom: `1px solid ${T.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", flexWrap: "wrap", gap: "8px" }}>
-        <span style={{ fontSize: "11px", color: T.text2, fontWeight: "500" }}>Code Visualizer — auto-detects array / stack / queue / linked list / tree / graph code</span>
-        <button onClick={handleVisualize} disabled={loading} style={{ padding: "8px 20px", borderRadius: "8px", fontSize: "12px", fontWeight: "700", background: loading ? "rgba(20,15,45,0.9)" : T.grad, color: loading ? T.text3 : "#fff", border: "none" }}>{loading ? "ANALYZING..." : "VISUALIZE"}</button>
+        <span style={{ fontSize: "11px", color: T.text2, fontWeight: "500" }}>Code Visualizer — AI detects array / stack / queue / linked list / tree / graph / class / loop</span>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <select value={lang} onChange={e => setLang(e.target.value)} style={{ background: "rgba(20,15,45,0.9)", color: T.violet, border: `1px solid ${T.border}`, borderRadius: "6px", padding: "5px 10px", fontSize: "12px", fontFamily: T.mono }}>
+            {LANGUAGES.map(l => <option key={l} value={l}>{l}</option>)}
+          </select>
+          <button onClick={handleVisualize} disabled={loading} style={{ padding: "8px 20px", borderRadius: "8px", fontSize: "12px", fontWeight: "700", background: loading ? "rgba(20,15,45,0.9)" : T.grad, color: loading ? T.text3 : "#fff", border: "none" }}>{loading ? "ANALYZING..." : "VISUALIZE"}</button>
+        </div>
       </div>
       <div className="split-panel" style={{ flex: 1, overflow: "hidden" }}>
         <div className="panel-left" style={{ width: "45%", borderRight: `1px solid ${T.border}`, background: "rgba(5,4,15,0.97)", padding: "20px" }}>
           <textarea value={code} onChange={e => setCode(e.target.value)} spellCheck={false} style={{ width: "100%", height: "100%", background: "transparent", color: T.text1, border: "none", outline: "none", fontFamily: T.mono, fontSize: "12px", resize: "none" }} />
         </div>
         <div className="panel-right" style={{ width: "55%", padding: "20px", background: "rgba(4,3,12,0.99)", overflow: "auto" }}>
-          {loading && <div style={{ textAlign: "center", padding: "40px" }}><div style={{ width: "34px", height: "34px", border: `2.5px solid ${T.border}`, borderTop: `2.5px solid ${T.violet}`, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto" }} /><p style={{ marginTop: "16px", color: T.text3 }}>Detecting structure & tracing steps...</p></div>}
+          {loading && <div style={{ textAlign: "center", padding: "40px" }}><div style={{ width: "34px", height: "34px", border: `2.5px solid ${T.border}`, borderTop: `2.5px solid ${T.violet}`, borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto" }} /><p style={{ marginTop: "16px", color: T.text3 }}>Asking the AI to trace this code...</p></div>}
+          {error && !loading && <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "8px", padding: "14px 16px", color: "#f87171", fontSize: "12.5px" }}>! {error}</div>}
           {result && !loading && (
             <div>
-              <h3 style={{ color: T.violet, marginBottom: "16px", fontWeight: "700" }}>{typeLabel[result.type]}</h3>
+              <h3 style={{ color: T.violet, marginBottom: "6px", fontWeight: "700", textTransform: "capitalize" }}>{result.title || result.type}</h3>
+              {result.description && <p style={{ color: T.text3, fontSize: "12px", marginBottom: "16px" }}>{result.description}</p>}
               <div style={{ background: T.bgCard, borderRadius: "12px", padding: "18px", marginBottom: "16px", border: `1px solid ${T.border2}`, minHeight: "220px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {result.type === "array" && <ArrayViz step={step} />}
-                {result.type === "linkedlist" && <LinkedListViz step={step} />}
-                {result.type === "tree" && <TreeViz step={step} />}
-                {result.type === "stack" && <StackViz step={step} />}
-                {result.type === "queue" && <QueueViz step={step} />}
-                {result.type === "graph" && <GraphViz graph={result.extra.graph} nodes={result.extra.nodes} step={step} />}
+                {!step && <div style={{ color: T.text3, fontSize: "12px" }}>No steps returned for this code.</div>}
+                {step && result.type === "array" && <ArrayVizBE step={step} />}
+                {step && result.type === "stack" && <StackVizBE step={step} />}
+                {step && result.type === "queue" && <QueueVizBE step={step} />}
+                {step && hasNodes && (result.type === "graph" || result.type === "tree") && <GraphVizBE data={result.data} step={step} />}
+                {step && !["array", "stack", "queue"].includes(result.type) && !hasNodes && <GenericStepViz step={step} />}
               </div>
-              <div style={{ display: "flex", gap: "8px", justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
-                <button onClick={() => { setPlaying(false); setCurStep(Math.max(0, curStep - 1)); }} disabled={curStep === 0} style={{ padding: "6px 14px", borderRadius: "6px", background: "rgba(124,58,237,0.2)", border: `1px solid ${T.border}`, color: curStep === 0 ? T.text3 : T.text1, cursor: curStep === 0 ? "not-allowed" : "pointer", fontWeight: "600" }}>Prev</button>
-                <button onClick={() => setPlaying(p => !p)} style={{ padding: "6px 18px", borderRadius: "6px", background: T.grad, border: "none", color: "#fff", fontWeight: "700" }}>{playing ? "Pause" : "Play"}</button>
-                <span style={{ padding: "6px 14px", color: T.text2, fontFamily: T.mono, fontSize: "12px" }}>{curStep + 1} / {result.steps.length}</span>
-                <button onClick={() => { setPlaying(false); setCurStep(Math.min(result.steps.length - 1, curStep + 1)); }} disabled={curStep === result.steps.length - 1} style={{ padding: "6px 14px", borderRadius: "6px", background: "rgba(124,58,237,0.2)", border: `1px solid ${T.border}`, color: curStep === result.steps.length - 1 ? T.text3 : T.text1, cursor: curStep === result.steps.length - 1 ? "not-allowed" : "pointer", fontWeight: "600" }}>Next</button>
-              </div>
+              {steps.length > 0 && (
+                <div style={{ display: "flex", gap: "8px", justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
+                  <button onClick={() => { setPlaying(false); setCurStep(Math.max(0, curStep - 1)); }} disabled={curStep === 0} style={{ padding: "6px 14px", borderRadius: "6px", background: "rgba(124,58,237,0.2)", border: `1px solid ${T.border}`, color: curStep === 0 ? T.text3 : T.text1, cursor: curStep === 0 ? "not-allowed" : "pointer", fontWeight: "600" }}>Prev</button>
+                  <button onClick={() => setPlaying(p => !p)} style={{ padding: "6px 18px", borderRadius: "6px", background: T.grad, border: "none", color: "#fff", fontWeight: "700" }}>{playing ? "Pause" : "Play"}</button>
+                  <span style={{ padding: "6px 14px", color: T.text2, fontFamily: T.mono, fontSize: "12px" }}>{curStep + 1} / {steps.length}</span>
+                  <button onClick={() => { setPlaying(false); setCurStep(Math.min(steps.length - 1, curStep + 1)); }} disabled={curStep === steps.length - 1} style={{ padding: "6px 14px", borderRadius: "6px", background: "rgba(124,58,237,0.2)", border: `1px solid ${T.border}`, color: curStep === steps.length - 1 ? T.text3 : T.text1, cursor: curStep === steps.length - 1 ? "not-allowed" : "pointer", fontWeight: "600" }}>Next</button>
+                </div>
+              )}
             </div>
           )}
-          {!result && !loading && <div style={{ textAlign: "center", padding: "40px", color: T.text3, fontSize: "13px", lineHeight: "1.8" }}>Paste array, stack, queue, linked list, tree, or graph code on the left, then click <strong style={{ color: T.sky }}>VISUALIZE</strong>.<br />The engine detects the structure, pulls out real values, and animates the matching algorithm.</div>}
+          {!result && !loading && !error && <div style={{ textAlign: "center", padding: "40px", color: T.text3, fontSize: "13px", lineHeight: "1.8" }}>Paste array, stack, queue, linked list, tree, or graph code on the left, pick a language, then click <strong style={{ color: T.sky }}>VISUALIZE</strong>.<br />The AI traces the code and returns real step-by-step state.</div>}
         </div>
       </div>
     </div>
@@ -872,20 +711,38 @@ const VisualizerPage = ({ user, setPage }) => {
 };
 
 // =========================================================================
-// DASHBOARD PAGE — overview of a logged-in user's activity, built from the
-// SAME localStorage keys Review/Visualizer already write to
-// (cp_reviews_<id> / cp_visualizations_<id>). No new data model, no backend
-// calls, no invented stats — everything here is computed from real usage.
+// DASHBOARD PAGE — pulls from GET /history and GET /history/stats.
 // =========================================================================
 const LANG_COLORS = { javascript: T.warn, python: T.sky, typescript: T.blue, java: T.danger, html: "#e34c26", css: T.violet, cpp: "#00599c", sql: T.success, bash: T.text2, json: "#f5f5f5" };
 
 function useDashboardData(user) {
-  return useMemo(() => {
-    const reviews = user ? JSON.parse(localStorage.getItem(`cp_reviews_${user.id}`) || "[]") : [];
-    const visualizations = user ? JSON.parse(localStorage.getItem(`cp_visualizations_${user.id}`) || "[]") : [];
+  const [raw, setRaw] = useState({ loading: true, activity: [], stats: [], error: "" });
 
-    const activity = [...reviews.map(r => ({ ...r, kind: "review" })), ...visualizations.map(v => ({ ...v, kind: "visualize" }))]
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  useEffect(() => {
+    if (!user) { setRaw({ loading: false, activity: [], stats: [], error: "" }); return; }
+    let cancelled = false;
+    (async () => {
+      setRaw(s => ({ ...s, loading: true, error: "" }));
+      try {
+        const [historyRes, statsRes] = await Promise.all([
+          apiFetch("/history?limit=50"),
+          apiFetch("/history/stats"),
+        ]);
+        if (cancelled) return;
+        setRaw({ loading: false, activity: historyRes.activities || [], stats: statsRes.stats || [], error: "" });
+      } catch (err) {
+        if (!cancelled) setRaw({ loading: false, activity: [], stats: [], error: err.message });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  return useMemo(() => {
+    const { activity, stats, loading, error } = raw;
+    const reviews = activity.filter(a => a.type === "review");
+    const visualizations = activity.filter(a => a.type === "visualize");
+    const reviewCountTotal = stats.find(s => s._id === "review")?.count ?? reviews.length;
+    const vizCountTotal = stats.find(s => s._id === "visualize")?.count ?? visualizations.length;
 
     const days = [];
     for (let i = 13; i >= 0; i--) {
@@ -905,22 +762,22 @@ function useDashboardData(user) {
     }
 
     const langCounts = {};
-    reviews.forEach(r => { langCounts[r.language] = (langCounts[r.language] || 0) + 1; });
+    reviews.forEach(r => { if (r.language) langCounts[r.language] = (langCounts[r.language] || 0) + 1; });
     const languages = Object.entries(langCounts).sort((a, b) => b[1] - a[1]);
     const totalLangCount = languages.reduce((s, [, c]) => s + c, 0) || 1;
 
-    const totalLines = reviews.reduce((sum, r) => sum + (r.lines || 0), 0);
+    const totalLines = reviews.reduce((sum, r) => sum + (r.code ? r.code.split("\n").length : 0), 0);
 
     const badges = [
-      { id: "first-review", label: "First review", desc: "Ran your first code review", achieved: reviews.length >= 1 },
-      { id: "getting-serious", label: "Getting serious", desc: "10+ reviews logged", achieved: reviews.length >= 10 },
+      { id: "first-review", label: "First review", desc: "Ran your first code review", achieved: reviewCountTotal >= 1 },
+      { id: "getting-serious", label: "Getting serious", desc: "10+ reviews logged", achieved: reviewCountTotal >= 10 },
       { id: "polyglot", label: "Polyglot", desc: "Reviewed 3+ languages", achieved: languages.length >= 3 },
-      { id: "visual-thinker", label: "Visual thinker", desc: "Ran your first visualization", achieved: visualizations.length >= 1 },
+      { id: "visual-thinker", label: "Visual thinker", desc: "Ran your first visualization", achieved: vizCountTotal >= 1 },
       { id: "on-a-roll", label: "On a roll", desc: "3-day activity streak", achieved: streak >= 3 },
     ];
 
-    return { reviews, visualizations, activity, days, counts, streak, languages, totalLangCount, totalLines, badges };
-  }, [user]);
+    return { loading, error, reviews, visualizations, activity, days, counts, streak, languages, totalLangCount, totalLines, badges, reviewCountTotal, vizCountTotal };
+  }, [raw]);
 }
 
 const StatPill = ({ label, value, color }) => (
@@ -1009,14 +866,12 @@ const RecentActivityList = ({ activity }) => {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
       {activity.slice(0, 6).map(a => (
-        <div key={`${a.kind}-${a.id}`} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", background: "rgba(255,255,255,0.02)", borderRadius: "10px", border: `1px solid ${T.border}` }}>
-          <div style={{ width: "30px", height: "30px", borderRadius: "8px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", fontWeight: "700", fontFamily: T.mono, background: a.kind === "review" ? "rgba(56,189,248,0.12)" : "rgba(168,85,247,0.14)", color: a.kind === "review" ? T.sky : T.violet, border: `1px solid ${a.kind === "review" ? "rgba(56,189,248,0.3)" : T.border2}` }}>
-            {a.kind === "review" ? "RV" : "VZ"}
+        <div key={a._id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 12px", background: "rgba(255,255,255,0.02)", borderRadius: "10px", border: `1px solid ${T.border}` }}>
+          <div style={{ width: "30px", height: "30px", borderRadius: "8px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", fontWeight: "700", fontFamily: T.mono, background: a.type === "review" ? "rgba(56,189,248,0.12)" : "rgba(168,85,247,0.14)", color: a.type === "review" ? T.sky : T.violet, border: `1px solid ${a.type === "review" ? "rgba(56,189,248,0.3)" : T.border2}` }}>
+            {a.type === "review" ? "RV" : "VZ"}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: "13px", fontWeight: "600", color: T.text1, textTransform: "capitalize" }}>
-              {a.kind === "review" ? `Reviewed ${a.language} code` : `Visualized a ${a.type}`}
-            </div>
+            <div style={{ fontSize: "13px", fontWeight: "600", color: T.text1 }}>{a.title}</div>
             <div style={{ fontSize: "11px", color: T.text3 }}>{new Date(a.createdAt).toLocaleString()}</div>
           </div>
         </div>
@@ -1037,7 +892,7 @@ const BadgeGrid = ({ badges }) => (
 );
 
 const DashboardPage = ({ user, setPage }) => {
-  const { reviews, visualizations, activity, days, counts, streak, languages, totalLangCount, totalLines, badges } = useDashboardData(user);
+  const { loading, error, reviews, visualizations, activity, days, counts, streak, languages, totalLangCount, totalLines, badges, reviewCountTotal, vizCountTotal } = useDashboardData(user);
 
   if (!user) {
     return (
@@ -1060,61 +915,106 @@ const DashboardPage = ({ user, setPage }) => {
           </div>
           <div style={{ flex: 1, minWidth: "200px" }}>
             <h1 style={{ fontSize: "24px", fontWeight: "700", color: T.text1, letterSpacing: "-0.01em" }}>{user.name}</h1>
-            <p style={{ fontSize: "13px", color: T.text2 }}>{user.email} · Member since {new Date(user.joinedDate).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</p>
+            <p style={{ fontSize: "13px", color: T.text2 }}>{user.email}</p>
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "24px", animation: "fadeUp 0.6s ease both 0.1s" }}>
-          <StatPill label="Total reviews" value={reviews.length} color={T.violet} />
-          <StatPill label="Visualizations" value={visualizations.length} color={T.sky} />
-          <StatPill label="Lines reviewed" value={totalLines} color={T.success} />
-          <StatPill label="Day streak" value={streak} color={T.warn} />
-        </div>
+        {loading && <div style={{ color: T.text3, fontSize: "13px", padding: "20px 0" }}>Loading your activity...</div>}
+        {error && !loading && <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "8px", padding: "14px 16px", color: "#f87171", fontSize: "12.5px", marginBottom: "20px" }}>! {error}</div>}
 
-        <div className="dash-grid" style={{ marginBottom: "16px", animation: "fadeUp 0.6s ease both 0.2s" }}>
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
-            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "18px" }}>Activity — last 14 days</h3>
-            <ActivityChart days={days} counts={counts} />
-          </div>
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
-            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Recent activity</h3>
-            <RecentActivityList activity={activity} />
-          </div>
-        </div>
+        {!loading && (
+          <>
+            <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", marginBottom: "24px", animation: "fadeUp 0.6s ease both 0.1s" }}>
+              <StatPill label="Total reviews" value={reviewCountTotal} color={T.violet} />
+              <StatPill label="Visualizations" value={vizCountTotal} color={T.sky} />
+              <StatPill label="Lines reviewed" value={totalLines} color={T.success} />
+              <StatPill label="Day streak" value={streak} color={T.warn} />
+            </div>
 
-        <div className="dash-grid-rev" style={{ animation: "fadeUp 0.6s ease both 0.3s" }}>
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
-            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Top languages</h3>
-            <LanguageDonut languages={languages} totalLangCount={totalLangCount} />
-          </div>
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
-            <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Badges</h3>
-            <BadgeGrid badges={badges} />
-          </div>
-        </div>
+            <div className="dash-grid" style={{ marginBottom: "16px", animation: "fadeUp 0.6s ease both 0.2s" }}>
+              <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "18px" }}>Activity — last 14 days</h3>
+                <ActivityChart days={days} counts={counts} />
+              </div>
+              <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Recent activity</h3>
+                <RecentActivityList activity={activity} />
+              </div>
+            </div>
+
+            <div className="dash-grid-rev" style={{ animation: "fadeUp 0.6s ease both 0.3s" }}>
+              <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Top languages</h3>
+                <LanguageDonut languages={languages} totalLangCount={totalLangCount} />
+              </div>
+              <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "18px", padding: "22px", minWidth: 0 }}>
+                <h3 style={{ fontSize: "14px", fontWeight: "700", color: T.text1, marginBottom: "16px" }}>Badges</h3>
+                <BadgeGrid badges={badges} />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
 };
 
 // =========================================================================
-// PROFILE PAGE
+// PROFILE PAGE — GET/PUT /profile. NOTE: profile.controller.js wasn't
+// available when this was wired, so response field names are read
+// defensively (data.user || data.profile || ...). If fields don't populate,
+// share that controller and this can be tightened.
 // =========================================================================
 const ProfilePage = ({ user, onAuth }) => {
   const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState({ name: user?.name || "", bio: user?.bio || "" });
   const [success, setSuccess] = useState("");
-  const savedReviews = JSON.parse(localStorage.getItem(`cp_reviews_${user?.id}`) || "[]");
+  const [error, setError] = useState("");
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleUpdate = () => {
-    const updatedUser = { ...user, ...formData };
-    localStorage.setItem("cp_current_user", JSON.stringify(updatedUser));
-    AuthStore.update(updatedUser);
-    onAuth(updatedUser);
-    setSuccess("Profile updated successfully");
-    setTimeout(() => setSuccess(""), 3000);
-    setEditing(false);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoading(true); setError("");
+      try {
+        const data = await apiFetch("/profile/history?limit=50");
+        if (!cancelled) setReviews(data.reviews || data.history || data.activities || []);
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  const handleUpdate = async () => {
+    setError(""); setSuccess("");
+    try {
+      const data = await apiFetch("/profile/update", { method: "PUT", body: JSON.stringify({ name: formData.name, bio: formData.bio }) });
+      const updatedUser = { ...user, ...formData, ...(data.user || data.profile || {}) };
+      localStorage.setItem("cp_current_user", JSON.stringify(updatedUser));
+      onAuth(updatedUser);
+      setSuccess("Profile updated successfully");
+      setTimeout(() => setSuccess(""), 3000);
+      setEditing(false);
+    } catch (err) {
+      setError(err.message);
+    }
   };
+
+  const handleDeleteReview = async (id) => {
+    try {
+      await apiFetch(`/profile/review/${id}`, { method: "DELETE" });
+      setReviews(rs => rs.filter(r => r._id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const totalLines = reviews.reduce((sum, r) => sum + (r.code ? r.code.split("\n").length : 0), 0);
+  const langCount = new Set(reviews.map(r => r.language).filter(Boolean)).size;
 
   return (
     <div style={{ minHeight: "100vh", paddingTop: "80px", paddingBottom: "40px", position: "relative", zIndex: 1 }}>
@@ -1123,11 +1023,12 @@ const ProfilePage = ({ user, onAuth }) => {
           <h1 style={{ fontSize: "32px", fontWeight: "700", marginBottom: "8px", letterSpacing: "-0.02em" }}><GradText>Profile</GradText></h1>
           <p style={{ color: T.text2 }}>Manage your account and view your coding journey</p>
         </div>
+        {error && <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "8px", padding: "12px 16px", color: "#f87171", fontSize: "12.5px", marginBottom: "20px" }}>! {error}</div>}
         <div className="grid-4" style={{ marginBottom: "24px", animation: "fadeUp 0.6s ease both 0.1s" }}>
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }}><div style={{ fontSize: "32px", fontWeight: "800", color: T.violet }}>{savedReviews.length}</div><div style={{ fontSize: "12px", color: T.text2, marginTop: "4px", fontWeight: "500" }}>Total Reviews</div></div>
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }}><div style={{ fontSize: "32px", fontWeight: "800", color: T.sky }}>{savedReviews.reduce((sum, r) => sum + (r.lines || 0), 0)}</div><div style={{ fontSize: "12px", color: T.text2, marginTop: "4px", fontWeight: "500" }}>Lines Reviewed</div></div>
+          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }}><div style={{ fontSize: "32px", fontWeight: "800", color: T.violet }}>{reviews.length}</div><div style={{ fontSize: "12px", color: T.text2, marginTop: "4px", fontWeight: "500" }}>Total Reviews</div></div>
+          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }}><div style={{ fontSize: "32px", fontWeight: "800", color: T.sky }}>{totalLines}</div><div style={{ fontSize: "12px", color: T.text2, marginTop: "4px", fontWeight: "500" }}>Lines Reviewed</div></div>
           <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }}><div style={{ fontSize: "32px", fontWeight: "800", color: T.success }}>A-</div><div style={{ fontSize: "12px", color: T.text2, marginTop: "4px", fontWeight: "500" }}>Avg Quality</div></div>
-          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }}><div style={{ fontSize: "32px", fontWeight: "800", color: T.warn }}>{new Set(savedReviews.map(r => r.language)).size}</div><div style={{ fontSize: "12px", color: T.text2, marginTop: "4px", fontWeight: "500" }}>Languages</div></div>
+          <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "16px", padding: "20px", textAlign: "center" }}><div style={{ fontSize: "32px", fontWeight: "800", color: T.warn }}>{langCount}</div><div style={{ fontSize: "12px", color: T.text2, marginTop: "4px", fontWeight: "500" }}>Languages</div></div>
         </div>
         <div className="grid-2" style={{ gridTemplateColumns: "1fr 2fr" }}>
           <div style={{ animation: "fadeUp 0.6s ease both 0.2s" }}>
@@ -1158,15 +1059,15 @@ const ProfilePage = ({ user, onAuth }) => {
           <div style={{ animation: "fadeUp 0.6s ease both 0.3s" }}>
             <div style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "20px", padding: "24px" }}>
               <h3 style={{ fontSize: "17px", fontWeight: "700", marginBottom: "20px", color: T.text1 }}>Recent Reviews</h3>
-              {savedReviews.length === 0 ? <p style={{ color: T.text3, textAlign: "center", padding: "40px" }}>No reviews yet. Start reviewing code!</p> : (
+              {loading ? <p style={{ color: T.text3, textAlign: "center", padding: "40px" }}>Loading...</p> : reviews.length === 0 ? <p style={{ color: T.text3, textAlign: "center", padding: "40px" }}>No reviews yet. Start reviewing code!</p> : (
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                  {savedReviews.slice(0, 5).map((review) => (
-                    <div key={review.id} style={{ padding: "16px", background: "rgba(255,255,255,0.03)", borderRadius: "12px", border: `1px solid ${T.border}` }}>
+                  {reviews.slice(0, 5).map((review) => (
+                    <div key={review._id} style={{ padding: "16px", background: "rgba(255,255,255,0.03)", borderRadius: "12px", border: `1px solid ${T.border}` }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: "12px", flexWrap: "wrap", gap: "6px" }}>
                         <div><span style={{ fontSize: "11px", color: T.sky, background: "rgba(56,189,248,0.1)", padding: "3px 10px", borderRadius: "4px", fontFamily: T.mono }}>{review.language}</span><span style={{ fontSize: "11px", color: T.text3, marginLeft: "8px" }}>{new Date(review.createdAt).toLocaleDateString()}</span></div>
+                        <button onClick={() => handleDeleteReview(review._id)} style={{ background: "transparent", border: "none", color: T.danger, fontSize: "11px", cursor: "pointer" }}>Delete</button>
                       </div>
                       <div style={{ fontSize: "12px", color: T.text2, marginBottom: "8px", lineHeight: "1.6", maxHeight: "60px", overflow: "hidden" }}>{review.code?.substring(0, 150)}...</div>
-                      <div style={{ fontSize: "11px", color: T.text3 }}>{review.lines || 0} lines</div>
                     </div>
                   ))}
                 </div>
@@ -1180,19 +1081,46 @@ const ProfilePage = ({ user, onAuth }) => {
 };
 
 // =========================================================================
-// HISTORY PAGE
+// HISTORY PAGE — GET /history with server-side type filter + search, plus
+// DELETE /history/:id.
 // =========================================================================
 const HistoryPage = ({ user }) => {
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
+  const [activities, setActivities] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const activities = useMemo(() => {
-    const reviews = JSON.parse(localStorage.getItem(`cp_reviews_${user?.id}`) || "[]").map(r => ({ id: `r-${r.id}`, type: "review", title: `Code Review - ${r.language}`, description: `Reviewed ${r.lines || 0} lines of code`, language: r.language, createdAt: r.createdAt }));
-    const visualizations = JSON.parse(localStorage.getItem(`cp_visualizations_${user?.id}`) || "[]").map(v => ({ id: `v-${v.id}`, type: "visualize", title: `Visualization - ${v.type}`, description: `Traced ${v.stepCount} steps`, language: v.type, createdAt: v.createdAt }));
-    return [...reviews, ...visualizations].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  }, [user]);
+  useEffect(() => {
+    if (!user) { setLoading(false); return; }
+    let cancelled = false;
+    (async () => {
+      setLoading(true); setError("");
+      try {
+        const params = new URLSearchParams();
+        if (filter !== "all") params.set("type", filter);
+        if (searchTerm) params.set("search", searchTerm);
+        params.set("limit", "50");
+        const data = await apiFetch(`/history?${params.toString()}`);
+        if (!cancelled) setActivities(data.activities || []);
+      } catch (err) {
+        if (!cancelled) setError(err.message);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id, filter, searchTerm]);
 
-  const filtered = activities.filter(a => (filter === "all" || a.type === filter) && (!searchTerm || a.title.toLowerCase().includes(searchTerm.toLowerCase()) || a.language?.toLowerCase().includes(searchTerm.toLowerCase())));
+  const handleDelete = async (id) => {
+    try {
+      await apiFetch(`/history/${id}`, { method: "DELETE" });
+      setActivities(a => a.filter(x => x._id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const getTypeColor = (type) => ({ review: T.sky, visualize: T.violet }[type] || T.text2);
 
   return (
@@ -1209,15 +1137,21 @@ const HistoryPage = ({ user }) => {
           <div style={{ flex: 1 }} />
           <input type="text" placeholder="Search history..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={{ padding: "8px 16px", borderRadius: "8px", background: T.bgInput, border: `1px solid ${T.border}`, color: T.text1, fontSize: "13px", width: "220px", maxWidth: "100%" }} />
         </div>
-        {filtered.length === 0 ? (<div style={{ textAlign: "center", padding: "60px 20px", background: T.bgCard, borderRadius: "16px", border: `1px solid ${T.border}` }}><div style={{ color: T.text3, fontSize: "14px", fontFamily: T.mono }}>No activity yet. Start reviewing or visualizing code!</div></div>) : (
+        {error && <div style={{ background: "rgba(248,113,113,0.07)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "8px", padding: "12px 16px", color: "#f87171", fontSize: "12.5px", marginBottom: "20px" }}>! {error}</div>}
+        {loading ? (
+          <div style={{ textAlign: "center", padding: "60px 20px", color: T.text3, fontSize: "13px" }}>Loading...</div>
+        ) : activities.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "60px 20px", background: T.bgCard, borderRadius: "16px", border: `1px solid ${T.border}` }}><div style={{ color: T.text3, fontSize: "14px", fontFamily: T.mono }}>No activity yet. Start reviewing or visualizing code!</div></div>
+        ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            {filtered.map((activity) => (
-              <div key={activity.id} style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "12px", padding: "16px" }}>
+            {activities.map((activity) => (
+              <div key={activity._id} style={{ background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: "12px", padding: "16px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: "12px", flexWrap: "wrap", gap: "8px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                     <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: `linear-gradient(135deg,${getTypeColor(activity.type)}22,${getTypeColor(activity.type)}11)`, border: `1px solid ${getTypeColor(activity.type)}44`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", fontFamily: T.mono, color: getTypeColor(activity.type), fontWeight: "700" }}>{activity.type?.substring(0, 2).toUpperCase()}</div>
                     <div><div style={{ fontWeight: "600", color: T.text1 }}>{activity.title}</div><div style={{ fontSize: "11px", color: T.text3, marginTop: "4px" }}>{new Date(activity.createdAt).toLocaleString()}</div></div>
                   </div>
+                  <button onClick={() => handleDelete(activity._id)} style={{ background: "transparent", border: "none", color: T.danger, fontSize: "11px", cursor: "pointer" }}>Delete</button>
                 </div>
                 {activity.description && <div style={{ fontSize: "13px", color: T.text2, marginBottom: "8px" }}>{activity.description}</div>}
                 {activity.language && <div style={{ display: "inline-block", fontSize: "10px", background: "rgba(124,58,237,0.1)", padding: "2px 8px", borderRadius: "4px", color: T.violet, fontFamily: T.mono }}>{activity.language}</div>}
@@ -1235,11 +1169,20 @@ const HistoryPage = ({ user }) => {
 // =========================================================================
 const App = () => {
   const [page, setPage] = useState(() => { const saved = sessionStorage.getItem("currentPage"); return (saved && PERSISTENT_PAGES.includes(saved)) ? saved : "home"; });
-  const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem("cp_current_user")); } catch { return null; } });
+  const [user, setUser] = useState(() => {
+    if (!getToken()) return null;
+    try { return JSON.parse(localStorage.getItem("cp_current_user")); } catch { return null; }
+  });
 
   const setPageAndPersist = (newPage) => { setPage(newPage); sessionStorage.setItem("currentPage", newPage); };
   const onAuth = (u) => setUser(u);
-  const onLogout = () => { localStorage.removeItem("cp_current_user"); sessionStorage.removeItem("currentPage"); setUser(null); setPage("home"); };
+  const onLogout = () => {
+    localStorage.removeItem("cp_current_user");
+    localStorage.removeItem("cp_token");
+    sessionStorage.removeItem("currentPage");
+    setUser(null);
+    setPage("home");
+  };
 
   return (<>
     <GlobalStyles />
@@ -1262,66 +1205,39 @@ export default App;
 
 /*
 =============================================================================
-NOTES :
+NOTES
 =============================================================================
-1) AUTH / HISTORY
-   - Review and Visualizer both work with zero login now. History (localStorage
-     cp_reviews_<id> / cp_visualizations_<id>) is only written when `user` is set.
-   - Login/signup use a localStorage "users table" (AuthStore) so any signup
-     you create can actually log back in — no more hardcoded demo-only account.
-   - This is still NOT real auth (plaintext password in localStorage). Once you
-     wire your Express + MongoDB backend, replace AuthStore.signup/login with
-     fetch() calls to your /api/auth/signup and /api/auth/login routes, and swap
-     the cp_reviews_/cp_visualizations_ localStorage reads/writes for calls to
-     your /history endpoints (which per your backend already exist).
+1) API_BASE at the top of this file points to http://localhost:3000 — change
+   it if your backend runs elsewhere. CORS on the backend is currently locked
+   to http://localhost:5173, so make sure your Vite dev server runs there
+   (or update the `cors({ origin: ... })` call in app.js to match).
 
-2) VISUALIZER — how the detection actually works
-   - detectStructureType() looks for keywords (graph/bfs/dfs, TreeNode/left/right,
-     ListNode/next/head) to classify the pasted code as array / linked list /
-     tree / graph.
-   - extractNumberArray() / buildGraph() pull real numbers or a real adjacency
-     object out of the code text with regex, falling back to a sensible default
-     if nothing parseable is found.
-   - It then RUNS a real matching algorithm (bubble sort / BST insert + inorder
-     / BFS / list traversal) on that real data and animates every step.
-   - What it does NOT do: literally execute your arbitrary pasted code line by
-     line. That would require a sandboxed interpreter (e.g. a Web Worker running
-     an instrumented JS engine, or shipping the code to a backend sandbox) that
-     traces actual variable state at each line. If you want that level of
-     fidelity, tell me and I can sketch the architecture for it — it is a much
-     bigger lift than the pattern-detection approach used here.
+2) AUTH — real JWT flow now. Token stored in localStorage as "cp_token",
+   attached as `Authorization: Bearer <token>` on every request via apiFetch().
+   User object stored as "cp_current_user". Logging out clears both.
 
-3) VISUALIZER — array/stack/queue fix
-   - Array used to render as bar heights, which read like a bar/graph chart
-     instead of an array. Now renders as fixed-size boxes with the value
-     centered and the index below, same compare/swap/sorted color coding.
-   - Stack and Queue didn't exist before — any push/pop code just fell
-     through to the array sorter. Added detectStructureType branches
-     (\\bqueue\\b/enqueue/dequeue/.shift() → queue, \\bstack\\b/.pop() → stack),
-     stackSteps()/queueSteps() that push-then-pop or enqueue-then-dequeue
-     every extracted value, and StackViz/QueueViz — a vertical box tower
-     with a "top" pointer for stack, a horizontal box row with front/rear
-     labels for queue.
+3) REVIEW — POST /ai/get-review takes { prompt }, not { code, language }.
+   The frontend builds a prompt that explicitly names the language so your
+   backend's getFileExtension() keyword-matching still classifies it
+   correctly. The backend already logs to History (and CodeReview) when a
+   user is logged in, so the frontend does not make a separate save call.
 
-4) RESPONSIVE
-   - Breakpoints added at 900px (tablet: hamburger nav, single-column split
-     panels) and 560px (small phones: 2-col stat grid). Test at those widths.
+4) VISUALIZE — POST /api/visualize takes { code, language } and calls Groq
+   live (no fallback/mock). This endpoint does NOT auto-log to History, so
+   the frontend explicitly calls POST /history/save after a successful
+   visualization, only when logged in. The AI's JSON schema is only fully
+   specified in your backend prompt for "array" and "graph" — dedicated
+   renderers exist for array/stack/queue/graph, everything else falls back
+   to a generic description/output/variables view (GenericStepViz) so an
+   unexpected shape still renders instead of crashing.
 
-5) DASHBOARD (new)
-   - Added a Dashboard page, visible in the navbar and account dropdown only
-     when logged in (`{user && navItem("dashboard", "Dashboard")}`).
-   - Pulls activity straight from cp_reviews_<id> / cp_visualizations_<id> —
-     no new storage keys, no backend calls yet. Stats shown: total reviews,
-     visualizations, lines reviewed, day streak, a 14-day activity chart,
-     recent activity feed, a language breakdown donut, and threshold-based
-     badges (first review, 10+ reviews, 3+ languages, first visualization,
-     3-day streak).
-   - When you wire the real backend, point useDashboardData() at your
-     /history and /reviews endpoints instead of localStorage and this page
-     needs no other changes.
+5) PROFILE — GET /profile/history and PUT /profile/update are wired
+   defensively since profile.controller.js wasn't available while writing
+   this. If fields don't show up correctly, share that controller and the
+   response-shape guesses here can be tightened.
 
-6) If you share your Express backend (routes for /review, /visualize, /history,
-   /auth) I can wire this frontend to hit the real endpoints instead of the
-   mock functions above.
+6) DASHBOARD / HISTORY — both now read live from GET /history and
+   GET /history/stats instead of localStorage. History page also supports
+   server-side filtering (?type=) and search (?search=), plus delete.
 =============================================================================
 */
