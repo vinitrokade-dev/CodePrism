@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import ReactDOM from "react-dom/client";
+import VisualizePage from "./pages/VisualizePage";
+import ReviewPage from "./pages/ReviewPage";
 import {
   Search,
   Bell,
@@ -32,17 +34,17 @@ const THEME = {
   // Primary Colors
   primary: "#6366f1",        // Indigo/Purple
   primaryLight: "#818cf8",   // Light indigo
-  
+
   // Background Colors
   bg: "#f9fafb",            // Light gray background
   white: "#ffffff",         // Pure white
   lightGray: "#f3f4f6",     // Very light gray
-  
+
   // Text Colors
   dark: "#1f2937",          // Dark gray/black text
   gray: "#6b7280",          // Medium gray
   lightText: "#9ca3af",     // Light gray text
-  
+
   // Accents
   purple: "#7c3aed",
   blue: "#3b82f6",
@@ -50,7 +52,7 @@ const THEME = {
   green: "#10b981",
   orange: "#f59e0b",
   red: "#ef4444",
-  
+
   // Borders
   border: "#e5e7eb",
 };
@@ -61,137 +63,92 @@ const THEME = {
 const GlobalStyles = () => (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
-    
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    
-    html {
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-    
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
     body {
       background: ${THEME.bg};
       color: ${THEME.dark};
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       line-height: 1.6;
+      overflow-x: hidden;
     }
-    
-    h1, h2, h3, h4, h5, h6 {
-      font-weight: 800;
-      line-height: 1.1;
-    }
-    
+    h1, h2, h3, h4, h5, h6 { font-weight: 800; line-height: 1.1; }
     button {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      font-weight: 600;
+      border: none; cursor: pointer; transition: all 0.3s ease; font-weight: 600;
     }
-    
-    button:hover {
-      transform: translateY(-2px);
-    }
-    
-    button:active {
-      transform: translateY(0);
-    }
-    
+    button:hover { transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
     input, textarea, select {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      border: 1px solid ${THEME.border};
-      outline: none;
-      transition: all 0.3s;
+      border: 1px solid ${THEME.border}; outline: none; transition: all 0.3s;
     }
-    
     input:focus, textarea:focus, select:focus {
-      border-color: ${THEME.primary};
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+      border-color: ${THEME.primary}; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
     }
-    
-    /* Animations */
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+
+    /* Hero — stacks on tablets/phones instead of squeezing side by side */
+    .hero-flex { display: flex; gap: 48px; align-items: center; }
+    .hero-left { flex: 1; min-width: 0; }
+    .hero-right { flex: 1; display: flex; justify-content: center; min-width: 0; }
+    .hero-cta { display: flex; gap: 12px; }
+
+    /* Navbar */
+    .navbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .navbar-links { display: flex; gap: 24px; }
+    .navbar-search {
+      background: ${THEME.lightGray}; border-radius: 8px; padding: 8px 14px;
+      display: flex; align-items: center; gap: 8px; min-width: 200px;
     }
-    
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    
-    @keyframes slideInLeft {
-      from { opacity: 0; transform: translateX(-20px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    
-    @keyframes slideInRight {
-      from { opacity: 0; transform: translateX(20px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    
-    /* Utilities */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-    
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 48px;
-      align-items: center;
-    }
-    
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-    
-    .grid-6 {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 20px;
-    }
-    
-    .grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 24px;
-    }
-    
-    /* Responsive */
+    .navbar-right { display: flex; gap: 16px; align-items: center; }
+    .navbar-hamburger { display: none; }
+    .navbar-mobile-panel { display: none; }
+
     @media (max-width: 1024px) {
+      .container { padding: 0 24px; }
       .grid-2 { grid-template-columns: 1fr; gap: 32px; }
       .grid-3 { grid-template-columns: repeat(2, 1fr); }
       .grid-6 { grid-template-columns: repeat(3, 1fr); }
       .grid-5 { grid-template-columns: repeat(2, 1fr); }
+      .hero-flex { flex-direction: column-reverse; gap: 32px; text-align: center; }
+      .hero-left { max-width: 100%; }
+      .hero-left p { margin-left: auto; margin-right: auto; }
+      .hero-cta { justify-content: center; flex-wrap: wrap; }
     }
-    
+
+    @media (max-width: 768px) {
+      .navbar-search { display: none; }
+      .navbar-links { display: none; }
+      .navbar-hamburger { display: flex; align-items: center; justify-content: center; }
+      .navbar-mobile-panel.open {
+        display: flex; flex-direction: column; gap: 4px;
+        padding: 16px; border-top: 1px solid ${THEME.border}; background: ${THEME.white};
+      }
+      h1 { font-size: 32px !important; }
+    }
+
     @media (max-width: 640px) {
       .container { padding: 0 16px; }
       .grid-2, .grid-3, .grid-6, .grid-5 { grid-template-columns: 1fr; }
       h1 { font-size: 28px !important; }
       h2 { font-size: 24px !important; }
     }
-    
-    /* Scrollbar */
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: ${THEME.lightGray}; }
     ::-webkit-scrollbar-thumb { background: ${THEME.primary}; border-radius: 4px; }
@@ -204,14 +161,22 @@ const GlobalStyles = () => (
 // =========================================================================
 const Navbar = ({ page, setPage, user, onLogout }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
+    { label: "Home", value: "home" },
     { label: "Visualize", value: "visualize" },
     { label: "Learn", value: "learn" },
     { label: "Practice", value: "practice" },
     { label: "AI Review", value: "review" },
     { label: "Dashboard", value: "dashboard", auth: true },
   ];
+
+  const goTo = (val) => {
+    setPage(val);
+    setMobileOpen(false);
+    setUserMenuOpen(false);
+  };
 
   return (
     <nav style={{
@@ -222,9 +187,9 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
       zIndex: 100,
       padding: "12px 0",
     }}>
-      <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div className="container navbar-inner">
         {/* Logo — drop your own logo file (e.g. apple-touch-icon.png) into /public and reference it below */}
-        <div onClick={() => setPage("home")} style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
+        <div onClick={() => goTo("home")} style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
           <img
             src="/src/assets/apple-touch-icon.png"
             alt="CodePrism logo"
@@ -236,42 +201,31 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
         </div>
 
         {/* Desktop Navigation */}
-        <div style={{ display: "flex", gap: "32px", alignItems: "center" }}>
-          <div style={{ display: "flex", gap: "24px" }}>
-            {navItems.map(item => (
-              (!item.auth || user) && (
-                <button
-                  key={item.value}
-                  onClick={() => { setPage(item.value); }}
-                  style={{
-                    background: "transparent",
-                    color: page === item.value ? THEME.primary : THEME.gray,
-                    fontSize: "14px",
-                    fontWeight: page === item.value ? "700" : "600",
-                    borderBottom: page === item.value ? `3px solid ${THEME.primary}` : "none",
-                    paddingBottom: "8px",
-                    transition: "all 0.3s",
-                  }}
-                >
-                  {item.label}
-                </button>
-              )
-            ))}
-          </div>
+        <div className="navbar-links">
+          {navItems.map(item => (
+            (!item.auth || user) && (
+              <button
+                key={item.value}
+                onClick={() => goTo(item.value)}
+                style={{
+                  background: "transparent",
+                  color: page === item.value ? THEME.primary : THEME.gray,
+                  fontSize: "14px",
+                  fontWeight: page === item.value ? "700" : "600",
+                  borderBottom: page === item.value ? `3px solid ${THEME.primary}` : "none",
+                  paddingBottom: "8px",
+                }}
+              >
+                {item.label}
+              </button>
+            )
+          ))}
         </div>
 
         {/* Right Section */}
-        <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+        <div className="navbar-right">
           {/* Search */}
-          <div style={{
-            background: THEME.lightGray,
-            borderRadius: "8px",
-            padding: "8px 14px",
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            minWidth: "200px",
-          }}>
+          <div className="navbar-search">
             <Search size={16} color={THEME.lightText} />
             <input
               type="text"
@@ -292,8 +246,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
             height: "36px",
             borderRadius: "8px",
             background: THEME.lightGray,
-            border: "none",
-            cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -339,7 +291,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                     <div style={{ color: THEME.gray, fontSize: "12px" }}>{user.email}</div>
                   </div>
                   <button
-                    onClick={() => { setPage("dashboard"); setUserMenuOpen(false); }}
+                    onClick={() => goTo("dashboard")}
                     style={{
                       width: "100%",
                       padding: "10px 16px",
@@ -356,7 +308,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                     <LayoutDashboard size={15} /> Dashboard
                   </button>
                   <button
-                    onClick={() => { setPage("profile"); setUserMenuOpen(false); }}
+                    onClick={() => goTo("profile")}
                     style={{
                       width: "100%",
                       padding: "10px 16px",
@@ -393,7 +345,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
             </div>
           ) : (
             <button
-              onClick={() => setPage("login")}
+              onClick={() => goTo("login")}
               style={{
                 background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
                 color: THEME.white,
@@ -406,14 +358,55 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
               Login
             </button>
           )}
+
+          {/* Mobile hamburger — only visible below 768px */}
+          <button
+            className="navbar-hamburger"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "8px",
+              background: THEME.lightGray,
+            }}
+            aria-label="Toggle menu"
+          >
+            <div style={{ width: 18, height: 2, background: THEME.dark, position: "relative" }}>
+              <div style={{ position: "absolute", top: -6, left: 0, width: 18, height: 2, background: THEME.dark }} />
+              <div style={{ position: "absolute", top: 6, left: 0, width: 18, height: 2, background: THEME.dark }} />
+            </div>
+          </button>
         </div>
+      </div>
+
+      {/* Mobile dropdown panel */}
+      <div className={`navbar-mobile-panel ${mobileOpen ? "open" : ""}`}>
+        {navItems.map(item => (
+          (!item.auth || user) && (
+            <button
+              key={item.value}
+              onClick={() => goTo(item.value)}
+              style={{
+                background: "transparent",
+                textAlign: "left",
+                padding: "12px 8px",
+                color: page === item.value ? THEME.primary : THEME.dark,
+                fontSize: "15px",
+                fontWeight: "600",
+                borderBottom: `1px solid ${THEME.border}`,
+              }}
+            >
+              {item.label}
+            </button>
+          )
+        ))}
       </div>
     </nav>
   );
 };
 
 // =========================================================================
-// HOME PAGE - MATCHES THE IMAGE DESIGN
+// HOME PAGE
 // =========================================================================
 const HomePage = ({ setPage }) => {
   const dataStructures = [
@@ -438,9 +431,9 @@ const HomePage = ({ setPage }) => {
       {/* Hero Section */}
       <section style={{ background: THEME.white, padding: "60px 0 40px", borderBottom: `1px solid ${THEME.border}` }}>
         <div className="container">
-          <div style={{ display: "flex", gap: "48px", alignItems: "center" }}>
+          <div className="hero-flex">
             {/* Left Content */}
-            <div style={{ flex: 1, animation: "slideInLeft 0.6s ease" }}>
+            <div className="hero-left" style={{ animation: "slideInLeft 0.6s ease" }}>
               <div style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -472,7 +465,7 @@ const HomePage = ({ setPage }) => {
                 Interactive data structure visualizers, AI code reviews, and progress tracking — all in one place.
               </p>
 
-              <div style={{ display: "flex", gap: "12px" }}>
+              <div className="hero-cta">
                 <button
                   onClick={() => setPage("visualize")}
                   style={{
@@ -511,12 +504,7 @@ const HomePage = ({ setPage }) => {
             </div>
 
             {/* Right Illustration — drop your own hero art (e.g. hero-dev.png) into /public and reference it below */}
-            <div style={{
-              flex: 1,
-              display: "flex",
-              justifyContent: "center",
-              animation: "slideInRight 0.6s ease",
-            }}>
+            <div className="hero-right" style={{ animation: "slideInRight 0.6s ease" }}>
               <div style={{ animation: "float 3s ease-in-out infinite", maxWidth: "420px", width: "100%" }}>
                 <img
                   src="/src/assets/hero-dev.png"
@@ -870,46 +858,6 @@ const AuthPage = ({ type, setPage, onAuth }) => {
 // =========================================================================
 // OTHER PAGES
 // =========================================================================
-const ReviewPage = ({ user, setPage }) => (
-  <div style={{ minHeight: "calc(100vh - 60px)", padding: "60px 24px", background: THEME.bg }}>
-    <div className="container" style={{ textAlign: "center", maxWidth: "600px", margin: "0 auto" }}>
-      <h1 style={{ fontSize: "32px", fontWeight: "800", marginBottom: "16px", color: THEME.dark }}>AI Code Review</h1>
-      <p style={{ color: THEME.gray, marginBottom: "32px", fontSize: "15px" }}>Coming soon: Get instant AI-powered code reviews</p>
-      <div style={{
-        background: THEME.white,
-        padding: "60px 40px",
-        borderRadius: "12px",
-        border: `1px solid ${THEME.border}`,
-      }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: "16px" }}>
-          <Zap size={40} color={THEME.primary} strokeWidth={1.75} />
-        </div>
-        <p style={{ color: THEME.gray }}>Code review feature is coming</p>
-      </div>
-    </div>
-  </div>
-);
-
-const VisualizePage = ({ user, setPage }) => (
-  <div style={{ minHeight: "calc(100vh - 60px)", padding: "60px 24px", background: THEME.bg }}>
-    <div className="container" style={{ textAlign: "center", maxWidth: "600px", margin: "0 auto" }}>
-      <h1 style={{ fontSize: "32px", fontWeight: "800", marginBottom: "16px", color: THEME.dark }}>Code Visualizer</h1>
-      <p style={{ color: THEME.gray, marginBottom: "32px", fontSize: "15px" }}>Watch your algorithms come alive</p>
-      <div style={{
-        background: THEME.white,
-        padding: "60px 40px",
-        borderRadius: "12px",
-        border: `1px solid ${THEME.border}`,
-      }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: "16px" }}>
-          <PlayCircle size={40} color={THEME.primary} strokeWidth={1.75} />
-        </div>
-        <p style={{ color: THEME.gray }}>Interactive visualizer launching soon</p>
-      </div>
-    </div>
-  </div>
-);
-
 const DashboardPage = ({ user }) => (
   <div style={{ minHeight: "calc(100vh - 60px)", padding: "60px 24px", background: THEME.bg }}>
     <div className="container">
