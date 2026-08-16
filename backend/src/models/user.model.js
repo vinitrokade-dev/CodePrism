@@ -1,48 +1,44 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
-const userSchema=new mongoose.Schema(
-    {
-        name:{
-        type:String,
-        required:[true,"Name is Required"],
-        trim:true,
-        minlength:2,
-        maxlength:50,
-              },
-        email:{
-            type:String,
-            required:[true,"Email is required"],
-            unique:true,
-            trim:true,
-            lowercase:true,
-        },
-        password:{
-            type:String,
-            required:[true,"Password is required"],
-            minlength:8,
-        },
-        bio:{
-             type:String,
-             default:"",
-             maxlength:5000,
-        },
-},
-{
-    timestamps:true
-}
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    password: {
+      type: String,
+      required: function () {
+        return this.authProvider !== "google";
+      },
+    },
+    avatar: { type: String, default: "" },
+    googleId: { type: String, default: null },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+  },
+  { timestamps: true }
 );
 
-userSchema.pre("save",async function(){
-    if(!this.isModified("password")) return;
-    const salt =await bcrypt.genSalt(12); //generates the random salt string upto the 12 characters
-    this.password=await bcrypt.hash(this.password,salt);
+userSchema.pre("save", async function () {
+  // Skip hashing if there's no password (Google users) or it wasn't changed
+  if (!this.password || !this.isModified("password")) return;
+  const salt = await bcrypt.genSalt(12);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
-userSchema.methods.comparePassword=async function(enteredPassword){
-    return await bcrypt.compare(enteredPassword,this.password);
+userSchema.methods.comparePassword = async function (enteredPassword) {
+  if (!this.password) return false; // Google-only account has no password to compare
+  return await bcrypt.compare(enteredPassword, this.password);
 };
 
-const User=mongoose.model("User",userSchema);
-
-export default User;
+export default mongoose.model("User", userSchema);

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import VisualizePage from "./pages/VisualizePage";
 import ReviewPage from "./pages/ReviewPage";
+import GoogleLoginButton from "./components/GoogleLoginButton";
 import {
   Search,
   Bell,
@@ -640,7 +641,7 @@ const HomePage = ({ setPage }) => {
 };
 
 // =========================================================================
-// AUTH PAGES
+// AUTH PAGES  (Google Sign-In wired in below the submit button)
 // =========================================================================
 const AuthPage = ({ type, setPage, onAuth }) => {
   const [form, setForm] = useState({ email: "", password: "", name: "" });
@@ -833,10 +834,25 @@ const AuthPage = ({ type, setPage, onAuth }) => {
           {loading ? "Processing..." : isLogin ? "Sign in" : "Create account"}
         </button>
 
+        {/* --- Google Sign-In --- */}
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "16px 0" }}>
+          <div style={{ flex: 1, height: "1px", background: THEME.border }} />
+          <span style={{ color: THEME.gray, fontSize: "12px" }}>OR</span>
+          <div style={{ flex: 1, height: "1px", background: THEME.border }} />
+        </div>
+
+        <GoogleLoginButton
+          onAuth={onAuth}
+          setPage={setPage}
+          setError={setError}
+        />
+        {/* --- End Google Sign-In --- */}
+
         <p style={{
           fontSize: "13px",
           color: THEME.gray,
           textAlign: "center",
+          marginTop: "20px",
         }}>
           {isLogin ? "Don't have an account? " : "Already have an account? "}
           <span
@@ -969,6 +985,4 @@ const App = () => {
   );
 };
 
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(<App />);
 export default App;
