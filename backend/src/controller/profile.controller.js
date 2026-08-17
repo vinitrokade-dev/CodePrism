@@ -1,184 +1,164 @@
 import User from "../models/user.model.js";
 import CodeReview from "../models/codeReview.model.js";
 
-// Get user profile with stats
+// =========================================================================
+// GET /profile
+// =========================================================================
 export const getUserProfile = async (req, res) => {
   try {
-    const userId = req.userId; // From auth middleware
+    const user = req.user;
 
-    const user = await User.findById(userId).select("-password");
-    if (!user) {
-      return res.status(404).json({ success: false, error: "User not found" });
-    }
-
-    // Get user's code reviews
-    const reviews = await CodeReview.find({ userId }).sort({ createdAt: -1 });
-    
-    // Calculate stats
-    const totalReviews = reviews.length;
-    const totalCodeLines = reviews.reduce((sum, review) => {
-      return sum + (review.code.split("\n").length || 0);
-    }, 0);
-
-    // Get language breakdown
-    const languageBreakdown = {};
-    reviews.forEach((review) => {
-      const lang = review.language || "unknown";
-      languageBreakdown[lang] = (languageBreakdown[lang] || 0) + 1;
-    });
+    const reviewCount = await CodeReview.countDocuments({ userId: user._id });
+    const visualizationCount = 0;
 
     res.json({
-      success: true,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar,
-        bio: user.bio,
-        joinedDate: user.joinedDate,
-      },
+      _id: user._id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      bio: user.bio,
+      avatar: user.avatar,
       stats: {
-        totalReviews,
-        totalCodeLines,
-        languageBreakdown,
-        averageCodeQuality: user.averageCodeQuality,
+        reviews: reviewCount,
+        visualizations: visualizationCount,
       },
-      recentReviews: reviews.slice(0, 5), // Last 5 reviews
     });
-  } catch (error) {
-    console.error("Error fetching profile:", error);
-    res.status(500).json({ success: false, error: error.message });
+  } catch (err) {
+    console.error("getUserProfile error:", err.message);
+    res.status(500).json({ message: "Failed to load profile" });
   }
 };
 
-// Get full review history (paginated)
+// =========================================================================
+// GET /profile/history
+// =========================================================================
 export const getReviewHistory = async (req, res) => {
   try {
-    const userId = req.userId;
+    const userId = req.user._id;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
 
-    const reviews = await CodeReview.find({ userId })
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit);
-
-    const total = await CodeReview.countDocuments({ userId });
+    const [reviews, total] = await Promise.all([
+      CodeReview.find({ userId })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      CodeReview.countDocuments({ userId }),
+    ]);
 
     res.json({
-      success: true,
       reviews,
       pagination: {
         page,
         limit,
         total,
-        pages: Math.ceil(total / limit),
+        totalPages: Math.ceil(total / limit),
       },
     });
-  } catch (error) {
-    console.error("Error fetching review history:", error);
-    res.status(500).json({ success: false, error: error.message });
+  } catch (err) {
+    console.error("getReviewHistory error:", err.message);
+    res.status(500).json({ message: "Failed to load review history" });
   }
 };
 
-// Update user profile
-export const updateUserProfile = async (req, res) => {
-  try {
-    const userId = req.userId;
-    const { name, bio, avatar } = req.body;
-
-    const user = await User.findByIdAndUpdate(
-      userId,
-      { name, bio, avatar },
-      { new: true }
-    ).select("-password");
-
-    res.json({
-      success: true,
-      message: "Profile updated successfully",
-      user,
-    });
-  } catch (error) {
-    console.error("Error updating profile:", error);
-    res.status(500).json({ success: false, error: error.message });
-  }
-};
-
-// Get review statistics for dashboard
+// =========================================================================
+// GET /profile/stats
+// =========================================================================
 export const getReviewStats = async (req, res) => {
   try {
-    const userId = req.userId;
+    const userId = req.user._id;
 
-    const reviews = await CodeReview.find({ userId });
+    const total = await CodeReview.countDocuments({ userId });
 
-    // Calculate various stats
-    const stats = {
-      totalReviews: reviews.length,
-      reviewsByLanguage: {},
-      reviewsByDate: {},
-      reviewsByStatus: {},
-      totalCodeCharacters: 0,
-      averageCodeLength: 0,
-    };
-
-    reviews.forEach((review) => {
-      // By language
-      const lang = review.language || "unknown";
-      stats.reviewsByLanguage[lang] = (stats.reviewsByLanguage[lang] || 0) + 1;
-
-      // By date (YYYY-MM-DD)
-      const date = new Date(review.createdAt).toISOString().split("T")[0];
-      stats.reviewsByDate[date] = (stats.reviewsByDate[date] || 0) + 1;
-
-      // By status
-      const status = review.status || "pending";
-      stats.reviewsByStatus[status] = (stats.reviewsByStatus[status] || 0) + 1;
-
-      // Code metrics
-      stats.totalCodeCharacters += review.code.length;
-    });
-
-    if (reviews.length > 0) {
-      stats.averageCodeLength = Math.round(
-        stats.totalCodeCharacters / reviews.length
-      );
-    }
+    const byLanguage = await CodeReview.aggregate([
+      { $match: { userId } },
+      { $group: { _id: "$language", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]);
 
     res.json({
-      success: true,
-      stats,
+      totalReviews: total,
+      byLanguage,
     });
-  } catch (error) {
-    console.error("Error fetching stats:", error);
-    res.status(500).json({ success: false, error: error.message });
+  } catch (err) {
+    console.error("getReviewStats error:", err.message);
+    res.status(500).json({ message: "Failed to load stats" });
   }
 };
 
-// Delete a review
-export const deleteReview = async (req, res) => {
+// =========================================================================
+// PUT /profile/update
+// =========================================================================
+export const updateUserProfile = async (req, res) => {
   try {
-    const userId = req.userId;
-    const reviewId = req.params.id;
+    const userId = req.user._id;
+    const { name, username, bio } = req.body;
 
-    const review = await CodeReview.findById(reviewId);
-    if (!review) {
-      return res.status(404).json({ success: false, error: "Review not found" });
+    if (name !== undefined && !name.trim()) {
+      return res.status(400).json({ message: "Name can't be empty" });
     }
 
-    // Check if user owns this review
-    if (review.userId.toString() !== userId.toString()) {
-      return res.status(403).json({ success: false, error: "Unauthorized" });
+    if (username !== undefined && username.trim()) {
+      const existing = await User.findOne({
+        username: username.trim(),
+        _id: { $ne: userId },
+      });
+      if (existing) {
+        return res.status(409).json({ message: "Username already taken" });
+      }
     }
 
-    await CodeReview.findByIdAndDelete(reviewId);
+    const updateFields = {};
+    if (name !== undefined) updateFields.name = name.trim();
+    if (username !== undefined) updateFields.username = username.trim();
+    if (bio !== undefined) updateFields.bio = bio.trim().slice(0, 200);
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { $set: updateFields },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
     res.json({
-      success: true,
-      message: "Review deleted successfully",
+      message: "Profile updated",
+      user: {
+        _id: updatedUser._id,
+        name: updatedUser.name,
+        username: updatedUser.username,
+        email: updatedUser.email,
+        bio: updatedUser.bio,
+        avatar: updatedUser.avatar,
+      },
     });
-  } catch (error) {
-    console.error("Error deleting review:", error);
-    res.status(500).json({ success: false, error: error.message });
+  } catch (err) {
+    console.error("updateUserProfile error:", err.message);
+    res.status(500).json({ message: "Failed to update profile" });
+  }
+};
+
+// =========================================================================
+// DELETE /profile/review/:id
+// =========================================================================
+export const deleteReview = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { id } = req.params;
+
+    const review = await CodeReview.findOne({ _id: id, userId });
+    if (!review) {
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    await CodeReview.deleteOne({ _id: id });
+
+    res.json({ message: "Review deleted" });
+  } catch (err) {
+    console.error("deleteReview error:", err.message);
+    res.status(500).json({ message: "Failed to delete review" });
   }
 };

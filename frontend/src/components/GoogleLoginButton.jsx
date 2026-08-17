@@ -3,7 +3,6 @@ import { GoogleLogin } from "@react-oauth/google";
 
 const API_BASE_URL = "http://localhost:3000";
 
-// Drop this into your AuthPage, above or below the email/password form
 const GoogleLoginButton = ({ onAuth, setPage, setError }) => {
   const handleSuccess = async (credentialResponse) => {
     try {

@@ -42,12 +42,11 @@ export const googleAuth = async (req, res) => {
     }
 
     // Issue YOUR OWN JWT, same as normal login
-    const token = jwt.sign(
-      { id: user._id, email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "7d" }
-    );
-
+const token = jwt.sign(
+  { userId: user._id },
+  process.env.JWT_SECRET,
+  { expiresIn: "7d" }
+);
     res.json({
       token,
       user: {

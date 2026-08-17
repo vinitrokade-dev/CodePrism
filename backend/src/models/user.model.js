@@ -7,6 +7,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    username: {
+      type: String,
+      default: "",
+      trim: true,
+    },
     email: {
       type: String,
       required: true,
@@ -17,6 +22,11 @@ const userSchema = new mongoose.Schema(
       required: function () {
         return this.authProvider !== "google";
       },
+    },
+    bio: {
+      type: String,
+      default: "",
+      maxlength: 200,
     },
     avatar: { type: String, default: "" },
     googleId: { type: String, default: null },
