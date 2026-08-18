@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import apiFetch from "../lib/api";
 
 const COLORS = { primary: "#6366f1", bg: "#f9fafb", border: "#e5e7eb", dark: "#1f2937", gray: "#6b7280" };
@@ -16,11 +18,11 @@ export default function ReviewPage() {
     setError("");
     setResult(null);
     try {
-      const data = await apiFetch("/api/ai/get-review", {
+      const data = await apiFetch("/ai/get-review", {
         method: "POST",
         body: JSON.stringify({ prompt }),
       });
-      if (!data.success) throw new Error(data.error || "Review failed");
+      if (!data.success) throw new Error(data.error || data.message || "Review failed");
       setResult(data);
     } catch (err) {
       setError(err.message);
@@ -96,24 +98,89 @@ export default function ReviewPage() {
   );
 }
 
-// Splits AI response into text/code segments so code blocks render monospaced
-// instead of the whole thing dumping as one flat wall of text.
+// Renders the AI's Markdown response as properly styled HTML instead of
+// showing raw **, ##, | symbols. Code fences render monospaced; everything
+// else uses a normal serif-ish reading font for a cleaner, less "dull" look.
 function ReviewBody({ text }) {
-  const parts = text.split(/```[\w]*\n?/);
   return (
-    <div style={{ fontSize: 14.5, lineHeight: 1.7, color: COLORS.dark }}>
-      {parts.map((part, i) =>
-        i % 2 === 1 ? (
-          <pre key={i} style={{
-            background: "#0f172a", color: "#e2e8f0", padding: 14, borderRadius: 10,
-            fontFamily: "'Fira Code', monospace", fontSize: 13, overflowX: "auto", margin: "12px 0",
-          }}>
-            {part}
-          </pre>
-        ) : (
-          <p key={i} style={{ whiteSpace: "pre-wrap", margin: "8px 0" }}>{part}</p>
-        )
-      )}
+    <div
+      style={{
+        fontSize: 15,
+        lineHeight: 1.75,
+        color: COLORS.dark,
+        fontFamily: "'Georgia', 'Times New Roman', serif",
+      }}
+    >
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: (props) => <h1 style={{ fontSize: 22, fontWeight: 800, margin: "18px 0 10px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
+          h2: (props) => <h2 style={{ fontSize: 19, fontWeight: 800, margin: "18px 0 10px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
+          h3: (props) => <h3 style={{ fontSize: 16.5, fontWeight: 700, margin: "16px 0 8px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
+          p: (props) => <p style={{ margin: "10px 0" }} {...props} />,
+          strong: (props) => <strong style={{ fontWeight: 700, color: COLORS.dark }} {...props} />,
+          em: (props) => <em {...props} />,
+          ul: (props) => <ul style={{ margin: "8px 0", paddingLeft: 22 }} {...props} />,
+          ol: (props) => <ol style={{ margin: "8px 0", paddingLeft: 22 }} {...props} />,
+          li: (props) => <li style={{ margin: "4px 0" }} {...props} />,
+          hr: () => <hr style={{ border: "none", borderTop: `1px solid ${COLORS.border}`, margin: "18px 0" }} />,
+          a: (props) => <a style={{ color: COLORS.primary }} {...props} />,
+          code: ({ inline, children, ...props }) =>
+            inline ? (
+              <code
+                style={{
+                  background: "#f1f5f9",
+                  color: "#c026d3",
+                  padding: "2px 6px",
+                  borderRadius: 5,
+                  fontFamily: "'Fira Code', monospace",
+                  fontSize: "0.9em",
+                }}
+                {...props}
+              >
+                {children}
+              </code>
+            ) : (
+              <pre
+                style={{
+                  background: "#0f172a",
+                  color: "#e2e8f0",
+                  padding: 14,
+                  borderRadius: 10,
+                  fontFamily: "'Fira Code', monospace",
+                  fontSize: 13,
+                  overflowX: "auto",
+                  margin: "12px 0",
+                }}
+              >
+                <code {...props}>{children}</code>
+              </pre>
+            ),
+          table: (props) => (
+            <div style={{ overflowX: "auto", margin: "14px 0" }}>
+              <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }} {...props} />
+            </div>
+          ),
+          th: (props) => (
+            <th
+              style={{
+                border: `1px solid ${COLORS.border}`,
+                padding: "8px 12px",
+                background: "#f9fafb",
+                textAlign: "left",
+                fontWeight: 700,
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+              }}
+              {...props}
+            />
+          ),
+          td: (props) => (
+            <td style={{ border: `1px solid ${COLORS.border}`, padding: "8px 12px", verticalAlign: "top" }} {...props} />
+          ),
+        }}
+      >
+        {text}
+      </ReactMarkdown>
     </div>
   );
 }

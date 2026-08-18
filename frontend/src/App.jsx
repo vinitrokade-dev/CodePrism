@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import VisualizePage from "./pages/VisualizePage";
 import ReviewPage from "./pages/ReviewPage";
 import GoogleLoginButton from "./components/GoogleLoginButton";
+import GoogleButtonBoundary from "./components/GoogleButtonBoundary";
 import {
   Search,
   Bell,
@@ -29,32 +30,43 @@ import {
 } from "lucide-react";
 
 // =========================================================================
+// API HELPER
+// =========================================================================
+const API_BASE_URL = "http://localhost:3000";
+
+const apiCall = async (endpoint, method = "GET", body = null) => {
+  const token = localStorage.getItem("cp_token");
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const options = { method, headers };
+  if (body) options.body = JSON.stringify(body);
+
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, options);
+  const data = await res.json();
+
+  if (!res.ok) throw new Error(data.message || "Request failed");
+  return data;
+};
+
+// =========================================================================
 // THEME CONFIGURATION
 // =========================================================================
 const THEME = {
-  // Primary Colors
-  primary: "#6366f1",        // Indigo/Purple
-  primaryLight: "#818cf8",   // Light indigo
-
-  // Background Colors
-  bg: "#f9fafb",            // Light gray background
-  white: "#ffffff",         // Pure white
-  lightGray: "#f3f4f6",     // Very light gray
-
-  // Text Colors
-  dark: "#1f2937",          // Dark gray/black text
-  gray: "#6b7280",          // Medium gray
-  lightText: "#9ca3af",     // Light gray text
-
-  // Accents
+  primary: "#6366f1",
+  primaryLight: "#818cf8",
+  bg: "#f9fafb",
+  white: "#ffffff",
+  lightGray: "#f3f4f6",
+  dark: "#1f2937",
+  gray: "#6b7280",
+  lightText: "#9ca3af",
   purple: "#7c3aed",
   blue: "#3b82f6",
   pink: "#ec4899",
   green: "#10b981",
   orange: "#f59e0b",
   red: "#ef4444",
-
-  // Borders
   border: "#e5e7eb",
 };
 
@@ -96,20 +108,18 @@ const GlobalStyles = () => (
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-    .container { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
     .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
 
-    /* Hero — stacks on tablets/phones instead of squeezing side by side */
     .hero-flex { display: flex; gap: 48px; align-items: center; }
     .hero-left { flex: 1; min-width: 0; }
     .hero-right { flex: 1; display: flex; justify-content: center; min-width: 0; }
     .hero-cta { display: flex; gap: 12px; }
 
-    /* Navbar */
     .navbar-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     .navbar-links { display: flex; gap: 24px; }
     .navbar-search {
@@ -121,7 +131,7 @@ const GlobalStyles = () => (
     .navbar-mobile-panel { display: none; }
 
     @media (max-width: 1024px) {
-      .container { padding: 0 24px; }
+      .container { padding: 0 20px; }
       .grid-2 { grid-template-columns: 1fr; gap: 32px; }
       .grid-3 { grid-template-columns: repeat(2, 1fr); }
       .grid-6 { grid-template-columns: repeat(3, 1fr); }
@@ -189,7 +199,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
       padding: "12px 0",
     }}>
       <div className="container navbar-inner">
-        {/* Logo — drop your own logo file (e.g. apple-touch-icon.png) into /public and reference it below */}
         <div onClick={() => goTo("home")} style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
           <img
             src="/src/assets/apple-touch-icon.png"
@@ -201,7 +210,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
           </span>
         </div>
 
-        {/* Desktop Navigation */}
         <div className="navbar-links">
           {navItems.map(item => (
             (!item.auth || user) && (
@@ -223,9 +231,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
           ))}
         </div>
 
-        {/* Right Section */}
         <div className="navbar-right">
-          {/* Search */}
           <div className="navbar-search">
             <Search size={16} color={THEME.lightText} />
             <input
@@ -241,7 +247,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
             />
           </div>
 
-          {/* Notification */}
           <button style={{
             width: "36px",
             height: "36px",
@@ -254,7 +259,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
             <Bell size={18} color={THEME.gray} />
           </button>
 
-          {/* User Menu — shows avatar dropdown when logged in, a single Login button otherwise */}
           {user ? (
             <div style={{ position: "relative" }}>
               <button
@@ -263,7 +267,9 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                   width: "40px",
                   height: "40px",
                   borderRadius: "50%",
-                  background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
+                  background: user.avatar
+                    ? `url(${user.avatar}) center/cover`
+                    : `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
                   color: THEME.white,
                   fontWeight: "700",
                   fontSize: "16px",
@@ -272,7 +278,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                   justifyContent: "center",
                 }}
               >
-                {user.name?.charAt(0).toUpperCase()}
+                {!user.avatar && user.name?.charAt(0).toUpperCase()}
               </button>
 
               {userMenuOpen && (
@@ -309,23 +315,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                     <LayoutDashboard size={15} /> Dashboard
                   </button>
                   <button
-                    onClick={() => goTo("profile")}
-                    style={{
-                      width: "100%",
-                      padding: "10px 16px",
-                      textAlign: "left",
-                      background: "transparent",
-                      color: THEME.dark,
-                      fontSize: "13px",
-                      borderBottom: `1px solid ${THEME.border}`,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                    }}
-                  >
-                    <User size={15} /> Profile
-                  </button>
-                  <button
                     onClick={onLogout}
                     style={{
                       width: "100%",
@@ -360,7 +349,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
             </button>
           )}
 
-          {/* Mobile hamburger — only visible below 768px */}
           <button
             className="navbar-hamburger"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -380,7 +368,6 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
         </div>
       </div>
 
-      {/* Mobile dropdown panel */}
       <div className={`navbar-mobile-panel ${mobileOpen ? "open" : ""}`}>
         {navItems.map(item => (
           (!item.auth || user) && (
@@ -429,11 +416,9 @@ const HomePage = ({ setPage }) => {
 
   return (
     <div>
-      {/* Hero Section */}
       <section style={{ background: THEME.white, padding: "60px 0 40px", borderBottom: `1px solid ${THEME.border}` }}>
         <div className="container">
           <div className="hero-flex">
-            {/* Left Content */}
             <div className="hero-left" style={{ animation: "slideInLeft 0.6s ease" }}>
               <div style={{
                 display: "inline-flex",
@@ -504,7 +489,6 @@ const HomePage = ({ setPage }) => {
               </div>
             </div>
 
-            {/* Right Illustration — drop your own hero art (e.g. hero-dev.png) into /public and reference it below */}
             <div className="hero-right" style={{ animation: "slideInRight 0.6s ease" }}>
               <div style={{ animation: "float 3s ease-in-out infinite", maxWidth: "420px", width: "100%" }}>
                 <img
@@ -518,7 +502,6 @@ const HomePage = ({ setPage }) => {
         </div>
       </section>
 
-      {/* Data Structures Section */}
       <section style={{ padding: "80px 0" }}>
         <div className="container">
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
@@ -563,7 +546,6 @@ const HomePage = ({ setPage }) => {
         </div>
       </section>
 
-      {/* Stats Section */}
       <section style={{
         background: THEME.white,
         padding: "60px 0",
@@ -596,7 +578,6 @@ const HomePage = ({ setPage }) => {
         </div>
       </section>
 
-      {/* CTA Section */}
       <section style={{ padding: "80px 0", textAlign: "center" }}>
         <div className="container">
           <h2 style={{ fontSize: "36px", fontWeight: "800", marginBottom: "16px", color: THEME.dark }}>Ready to master DSA?</h2>
@@ -623,7 +604,6 @@ const HomePage = ({ setPage }) => {
         </div>
       </section>
 
-      {/* Footer */}
       <footer style={{
         background: THEME.white,
         borderTop: `1px solid ${THEME.border}`,
@@ -641,7 +621,7 @@ const HomePage = ({ setPage }) => {
 };
 
 // =========================================================================
-// AUTH PAGES  (Google Sign-In wired in below the submit button)
+// AUTH PAGES
 // =========================================================================
 const AuthPage = ({ type, setPage, onAuth }) => {
   const [form, setForm] = useState({ email: "", password: "", name: "" });
@@ -664,15 +644,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
         ? { email: form.email, password: form.password }
         : { name: form.name, email: form.email, password: form.password };
 
-      const res = await fetch(`http://localhost:3000${endpoint}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error(data.message || "Auth failed");
+      const data = await apiCall(endpoint, "POST", payload);
 
       localStorage.setItem("cp_token", data.token);
       localStorage.setItem("cp_current_user", JSON.stringify(data.user));
@@ -834,19 +806,19 @@ const AuthPage = ({ type, setPage, onAuth }) => {
           {loading ? "Processing..." : isLogin ? "Sign in" : "Create account"}
         </button>
 
-        {/* --- Google Sign-In --- */}
         <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "16px 0" }}>
           <div style={{ flex: 1, height: "1px", background: THEME.border }} />
           <span style={{ color: THEME.gray, fontSize: "12px" }}>OR</span>
           <div style={{ flex: 1, height: "1px", background: THEME.border }} />
         </div>
 
-        <GoogleLoginButton
-          onAuth={onAuth}
-          setPage={setPage}
-          setError={setError}
-        />
-        {/* --- End Google Sign-In --- */}
+        <GoogleButtonBoundary>
+          <GoogleLoginButton
+            onAuth={onAuth}
+            setPage={setPage}
+            setError={setError}
+          />
+        </GoogleButtonBoundary>
 
         <p style={{
           fontSize: "13px",
@@ -872,87 +844,347 @@ const AuthPage = ({ type, setPage, onAuth }) => {
 };
 
 // =========================================================================
-// OTHER PAGES
+// DASHBOARD PAGE — profile view (editable) + activity stats. No streak.
 // =========================================================================
-const DashboardPage = ({ user }) => (
-  <div style={{ minHeight: "calc(100vh - 60px)", padding: "60px 24px", background: THEME.bg }}>
-    <div className="container">
-      <h1 style={{ fontSize: "32px", fontWeight: "800", marginBottom: "32px", color: THEME.dark }}>Dashboard</h1>
-      <div className="grid-3">
-        {[
-          { Icon: BarChart2, title: "Code Reviews", value: "24" },
-          { Icon: Target, title: "Problems Solved", value: "156" },
-          { Icon: Flame, title: "Current Streak", value: "12 days" },
-        ].map((card, i) => (
-          <div
-            key={i}
-            style={{
-              background: THEME.white,
-              padding: "32px",
-              borderRadius: "12px",
-              border: `1px solid ${THEME.border}`,
-              textAlign: "center",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: "12px" }}>
-              <card.Icon size={30} color={THEME.primary} strokeWidth={1.75} />
-            </div>
-            <div style={{ color: THEME.gray, fontSize: "12px", marginBottom: "8px", fontWeight: "700" }}>{card.title}</div>
-            <div style={{ fontSize: "28px", fontWeight: "800", color: THEME.primary }}>{card.value}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-);
+const DashboardPage = ({ user, setUser }) => {
+  const [stats, setStats] = useState({ reviews: 0, visualizations: 0 });
+  const [loadingStats, setLoadingStats] = useState(true);
 
-const ProfilePage = ({ user }) => (
-  <div style={{ minHeight: "calc(100vh - 60px)", padding: "60px 24px", background: THEME.bg }}>
-    <div className="container" style={{ maxWidth: "600px", margin: "0 auto" }}>
-      <h1 style={{ fontSize: "32px", fontWeight: "800", marginBottom: "32px", color: THEME.dark }}>Profile</h1>
-      {user && (
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [form, setForm] = useState({
+    name: user?.name || "",
+    username: user?.username || "",
+    email: user?.email || "",
+    bio: user?.bio || "",
+  });
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const data = await apiCall("/profile", "GET");
+        setStats({
+          reviews: data.stats?.reviews || 0,
+          visualizations: data.stats?.visualizations || 0,
+        });
+      } catch (err) {
+        console.error("Failed to load dashboard stats:", err);
+      } finally {
+        setLoadingStats(false);
+      }
+    };
+    if (user) fetchStats();
+  }, [user]);
+
+  const startEditing = () => {
+    setForm({
+      name: user?.name || "",
+      username: user?.username || "",
+      email: user?.email || "",
+      bio: user?.bio || "",
+    });
+    setSaveError("");
+    setEditing(true);
+  };
+
+  const cancelEditing = () => {
+    setEditing(false);
+    setSaveError("");
+  };
+
+  const handleSave = async () => {
+    if (!form.name.trim()) {
+      setSaveError("Name can't be empty");
+      return;
+    }
+
+    setSaving(true);
+    setSaveError("");
+
+    try {
+      const data = await apiCall("/profile/update", "PUT", {
+        name: form.name,
+        username: form.username,
+        bio: form.bio,
+      });
+
+      const updatedUser = { ...user, ...data.user };
+      setUser?.(updatedUser);
+      localStorage.setItem("cp_current_user", JSON.stringify(updatedUser));
+
+      setEditing(false);
+    } catch (err) {
+      setSaveError(err.message || "Failed to save changes");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div style={{ minHeight: "calc(100vh - 60px)", padding: "60px 24px", background: THEME.bg }}>
+      <div className="container" style={{ maxWidth: "900px", margin: "0 auto" }}>
+
         <div style={{
           background: THEME.white,
-          padding: "32px",
-          borderRadius: "12px",
+          borderRadius: "16px",
           border: `1px solid ${THEME.border}`,
+          padding: "32px",
+          marginBottom: "32px",
         }}>
-          <div style={{ marginBottom: "24px" }}>
+          <div style={{ display: "flex", gap: "24px", alignItems: "flex-start", flexWrap: "wrap" }}>
+
             <div style={{
-              width: "80px",
-              height: "80px",
+              width: "88px",
+              height: "88px",
               borderRadius: "50%",
-              background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
+              background: user?.avatar
+                ? `url(${user.avatar}) center/cover`
+                : `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
               color: THEME.white,
-              fontSize: "32px",
+              fontSize: "34px",
               fontWeight: "800",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              marginBottom: "16px",
+              flexShrink: 0,
             }}>
-              {user.name?.charAt(0).toUpperCase()}
+              {!user?.avatar && user?.name?.charAt(0).toUpperCase()}
             </div>
-            <div>
-              <div style={{ color: THEME.gray, fontSize: "12px", fontWeight: "700", marginBottom: "4px" }}>NAME</div>
-              <div style={{ fontSize: "18px", fontWeight: "700", color: THEME.dark }}>{user.name}</div>
+
+            <div style={{ flex: 1, minWidth: "260px" }}>
+              {!editing ? (
+                <>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                    <h1 style={{ fontSize: "24px", fontWeight: "800", color: THEME.dark }}>
+                      {user?.name}
+                    </h1>
+                    {user?.username && (
+                      <span style={{ color: THEME.gray, fontSize: "14px" }}>
+                        @{user.username}
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ color: THEME.gray, fontSize: "13px", marginTop: "6px" }}>
+                    {user?.email}
+                  </div>
+
+                  {user?.bio ? (
+                    <p style={{ color: THEME.dark, fontSize: "14px", marginTop: "14px", lineHeight: "1.6" }}>
+                      {user.bio}
+                    </p>
+                  ) : (
+                    <p style={{ color: THEME.lightText, fontSize: "13px", marginTop: "14px", fontStyle: "italic" }}>
+                      No bio added yet.
+                    </p>
+                  )}
+
+                  <button
+                    onClick={startEditing}
+                    style={{
+                      marginTop: "18px",
+                      background: THEME.lightGray,
+                      color: THEME.dark,
+                      padding: "9px 18px",
+                      borderRadius: "8px",
+                      fontSize: "13px",
+                      fontWeight: "700",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <User size={14} /> Edit Profile
+                  </button>
+                </>
+              ) : (
+                <>
+                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                    NAME
+                  </label>
+                  <input
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: `1px solid ${THEME.border}`,
+                      background: THEME.lightGray,
+                      color: THEME.dark,
+                      fontSize: "14px",
+                      marginBottom: "14px",
+                    }}
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Your full name"
+                  />
+
+                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                    USERNAME
+                  </label>
+                  <input
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: `1px solid ${THEME.border}`,
+                      background: THEME.lightGray,
+                      color: THEME.dark,
+                      fontSize: "14px",
+                      marginBottom: "14px",
+                    }}
+                    value={form.username}
+                    onChange={(e) => setForm({ ...form, username: e.target.value })}
+                    placeholder="e.g. vinit_dev"
+                  />
+
+                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                    EMAIL
+                  </label>
+                  <input
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: `1px solid ${THEME.border}`,
+                      background: THEME.lightGray,
+                      color: THEME.lightText,
+                      fontSize: "14px",
+                      marginBottom: "14px",
+                      cursor: "not-allowed",
+                    }}
+                    value={form.email}
+                    disabled
+                    title="Email can't be changed"
+                  />
+
+                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                    BIO
+                  </label>
+                  <textarea
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      border: `1px solid ${THEME.border}`,
+                      background: THEME.lightGray,
+                      color: THEME.dark,
+                      fontSize: "14px",
+                      marginBottom: "14px",
+                      minHeight: "70px",
+                      resize: "vertical",
+                    }}
+                    value={form.bio}
+                    onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                    placeholder="A short line about yourself"
+                  />
+
+                  {saveError && (
+                    <div style={{
+                      background: "rgba(239,68,68,0.1)",
+                      color: THEME.red,
+                      padding: "8px 12px",
+                      borderRadius: "6px",
+                      fontSize: "12px",
+                      marginBottom: "14px",
+                    }}>
+                      {saveError}
+                    </div>
+                  )}
+
+                  <div style={{ display: "flex", gap: "10px" }}>
+                    <button
+                      onClick={handleSave}
+                      disabled={saving}
+                      style={{
+                        background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
+                        color: THEME.white,
+                        padding: "9px 20px",
+                        borderRadius: "8px",
+                        fontSize: "13px",
+                        fontWeight: "700",
+                        cursor: saving ? "not-allowed" : "pointer",
+                        opacity: saving ? 0.7 : 1,
+                      }}
+                    >
+                      {saving ? "Saving..." : "Save Changes"}
+                    </button>
+                    <button
+                      onClick={cancelEditing}
+                      disabled={saving}
+                      style={{
+                        background: THEME.lightGray,
+                        color: THEME.dark,
+                        padding: "9px 20px",
+                        borderRadius: "8px",
+                        fontSize: "13px",
+                        fontWeight: "700",
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
-          </div>
-          <div>
-            <div style={{ color: THEME.gray, fontSize: "12px", fontWeight: "700", marginBottom: "4px" }}>EMAIL</div>
-            <div style={{ fontSize: "16px", color: THEME.dark }}>{user.email}</div>
           </div>
         </div>
-      )}
+
+        <h2 style={{ fontSize: "18px", fontWeight: "800", color: THEME.dark, marginBottom: "16px" }}>
+          Activity
+        </h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "20px" }}>
+          <div style={{
+            background: THEME.white,
+            padding: "28px",
+            borderRadius: "12px",
+            border: `1px solid ${THEME.border}`,
+            textAlign: "center",
+          }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>
+              <Zap size={26} color={THEME.primary} strokeWidth={1.75} />
+            </div>
+            <div style={{ color: THEME.gray, fontSize: "12px", marginBottom: "6px", fontWeight: "700" }}>
+              CODE REVIEWS
+            </div>
+            <div style={{ fontSize: "26px", fontWeight: "800", color: THEME.primary }}>
+              {loadingStats ? "—" : stats.reviews}
+            </div>
+          </div>
+
+          <div style={{
+            background: THEME.white,
+            padding: "28px",
+            borderRadius: "12px",
+            border: `1px solid ${THEME.border}`,
+            textAlign: "center",
+          }}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>
+              <PlayCircle size={26} color={THEME.primary} strokeWidth={1.75} />
+            </div>
+            <div style={{ color: THEME.gray, fontSize: "12px", marginBottom: "6px", fontWeight: "700" }}>
+              CODE VISUALIZATIONS
+            </div>
+            <div style={{ fontSize: "26px", fontWeight: "800", color: THEME.primary }}>
+              {loadingStats ? "—" : stats.visualizations}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // =========================================================================
 // MAIN APP
 // =========================================================================
 const App = () => {
-  const [page, setPage] = useState("home");
+  const [page, setPage] = useState(() => sessionStorage.getItem("cp_current_page") || "home");
+
+  useEffect(() => {
+    sessionStorage.setItem("cp_current_page", page);
+  }, [page]);
+
   const [user, setUser] = useState(() => {
     try {
       const stored = localStorage.getItem("cp_current_user");
@@ -979,8 +1211,7 @@ const App = () => {
       {page === "signup" && <AuthPage type="signup" setPage={setPage} onAuth={onAuth} />}
       {page === "review" && <ReviewPage user={user} setPage={setPage} />}
       {page === "visualize" && <VisualizePage user={user} setPage={setPage} />}
-      {page === "dashboard" && user && <DashboardPage user={user} />}
-      {page === "profile" && user && <ProfilePage user={user} />}
+      {page === "dashboard" && user && <DashboardPage user={user} setUser={setUser} />}
     </>
   );
 };

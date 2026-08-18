@@ -13,7 +13,12 @@ async function apiFetch(path, options = {}) {
   });
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || data.error, `Request failed ${res.status}`);
+  if (!res.ok) {
+    // FIXED: Error() only takes one message argument — the old code passed
+    // a second argument that was silently dropped, so failed requests with
+    // no data.message/data.error showed a blank error instead of the status.
+    throw new Error(data.message || data.error || `Request failed (${res.status})`);
+  }
   return data;
 }
 
