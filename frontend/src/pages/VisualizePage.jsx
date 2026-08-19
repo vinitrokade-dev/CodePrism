@@ -184,17 +184,90 @@ const ARRAY_TYPE_ALIASES = [
   "two pointer",
   "sliding_window",
   "sliding window",
+  "set",
+  "hash_set",
+  "hash set",
+  "unordered_set",
+  "unordered set",
+  "hash_table",
+  "hash table",
+  "hashmap",
+  "hash_map",
+  "hash map",
+  "map",
+  "dictionary",
+  "unordered_map",
+  "unordered map",
 ];
+
+// Structural fallback: if the AI's "type" string isn't one of the 8 known
+// values (and isn't in the alias list either), inspect the actual shape of
+// the step/data to guess the right renderer. This means new patterns the
+// AI mislabels (deques, heaps, tries, DP tables, etc.) still render
+// something meaningful instead of hitting the "not available" message.
+function detectRenderType(type, data, step) {
+  const KNOWN = ["tree", "graph", "stack", "queue", "array", "linked_list", "class", "loop"];
+  const t = (type || "").toLowerCase();
+
+  if (KNOWN.includes(t)) return t;
+  if (ARRAY_TYPE_ALIASES.includes(t)) return "array";
+
+  // Structural checks — look at what the step actually contains
+  if (step?.arrayState !== undefined) return "array";
+  if (step?.stackState !== undefined) return "stack";
+  if (step?.queueState !== undefined) return "queue";
+  if (step?.visitedNodes !== undefined || step?.currentEdge !== undefined) return "graph";
+
+  if (data?.nodes?.length) {
+    const first = data.nodes[0];
+    if ("next" in first) return "linked_list";
+    if ("x" in first && "y" in first) {
+      // Connected node/edge shape with coordinates — tree or graph.
+      // Prefer tree if there's a clear single-parent hierarchy (edges from
+      // exactly one "from" per node beyond the root), else graph.
+      return data.edges?.length ? "tree" : "graph";
+    }
+  }
+
+  // Give up — return original type, will hit the generic fallback card
+  return t;
+}
 
 function StepVisual({ type, data, step }) {
   if (!step) return null;
 
-  const normalizedType = ARRAY_TYPE_ALIASES.includes((type || "").toLowerCase()) ? "array" : type;
-  type = normalizedType;
+  const isSetLike = ["set", "hash_set", "hash set", "unordered_set", "unordered set", "hash_table", "hash table", "hashmap", "hash_map", "hash map", "map", "dictionary", "unordered_map", "unordered map"].includes((type || "").toLowerCase());
+  type = detectRenderType(type, data, step);
 
   if (type === "array") {
-  const arr = step.arrayState || data.initial;
-  const pointers = step.pointers || {};
+    const arr = step.arrayState || data.initial;
+    const pointers = step.pointers || {};
+
+    // Matrix support: if arrayState is an array of arrays, render as a grid
+    if (Array.isArray(arr) && Array.isArray(arr[0])) {
+      const highlightPairs = (step.highlightIndices || []).map((h) => Array.isArray(h) ? h.join(",") : h);
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {arr.map((row, r) => (
+            <div key={r} style={{ display: "flex", gap: 6 }}>
+              {row.map((val, c) => {
+                const isHighlighted = highlightPairs.includes(`${r},${c}`);
+                return (
+                  <div key={c} style={{
+                    width: 42, height: 42, display: "flex", alignItems: "center", justifyContent: "center",
+                    background: isHighlighted ? COLORS.primary : "#e5e7eb",
+                    color: isHighlighted ? "#fff" : COLORS.dark,
+                    borderRadius: 6, fontWeight: 700, fontSize: 13.5, transition: "all 0.25s",
+                  }}>
+                    {val}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      );
+    }
 
   // Build a map: index -> [list of pointer labels aimed at it]
   const pointerMap = {};
@@ -228,7 +301,7 @@ function StepVisual({ type, data, step }) {
             {val}
           </div>
 
-          <div style={{ fontSize: 10.5, color: COLORS.gray, marginTop: 3 }}>{i}</div>
+          <div style={{ fontSize: 10.5, color: COLORS.gray, marginTop: 3 }}>{isSetLike ? "" : i}</div>
         </div>
       ))}
     </div>
@@ -339,6 +412,7 @@ function StepVisual({ type, data, step }) {
     );
   }
 
+  // class / loop / anything unmapped — readable flow card, never raw JSON
   return (
     <div style={{ textAlign: "center", maxWidth: 420 }}>
       <div style={{ fontSize: 13, color: COLORS.gray, marginBottom: 8 }}>

@@ -100,7 +100,15 @@ ${code}
 
 IMPORTANT RULES:
 1. The "type" field MUST be EXACTLY one of these 8 strings — do not invent new ones, do not use synonyms: "tree", "graph", "stack", "queue", "array", "linked_list", "class", "loop"
-   - Binary search, linear search, two-pointer, sliding-window, and any other array-scanning or array-searching algorithm ALL use type "array" — represent low/high/mid or left/right/target as named entries in "pointers", and use "highlightIndices" for the current search range or comparison index. Do NOT invent a type like "search" or "binary_search".
+   - Binary search, linear search, two-pointer, sliding-window, and any other array-scanning/searching algorithm → type "array". Represent low/high/mid/left/right/target as named entries in "pointers", and "highlightIndices" for the current comparison.
+   - Sets (unordered_set, HashSet), maps/dictionaries (unordered_map, HashMap, dict) → type "array". Represent current contents as "arrayState" (one entry per key or "key:value" string), "highlightIndices" for the element being inserted/looked up/erased.
+   - Priority queues / heaps → type "array". Represent the heap's array/list form as "arrayState", "highlightIndices" for the element being compared or swapped during heapify.
+   - Deques (double-ended queues) → type "queue". Use "queueState" as normal; note in "description" when an operation happens at the front vs the back.
+   - 2D arrays / matrices / grids → type "array". Represent "arrayState" as an array of arrays (one sub-array per row), "highlightIndices" as [row, col] pairs for the current cell being processed.
+   - Recursion, dynamic programming (memoization tables, DP arrays) → type "array" if using a 1D/2D array to store subproblem results (represent the DP table the same way as arrays/matrices above), otherwise type "loop" if it's pure recursive branching without a table.
+   - Tries (prefix trees) → type "tree".
+   - Union-Find / Disjoint Set → type "array". Represent the parent array as "arrayState", "highlightIndices" for the elements being unioned or find-searched.
+   - String manipulation problems (reversal, palindrome check, substring search) → type "array", treating each character as one array element.
 2. For ARRAY visualizations: Create step-by-step sorting/searching animations with proper highlightIndices and pointers
 3. For GRAPH: Provide x,y coordinates for ALL nodes between 50-550 (x) and 50-250 (y)
 4. For STACK: Show each push/pop operation with proper stackState array
@@ -109,7 +117,6 @@ IMPORTANT RULES:
 7. For TREE: Show insertion/traversal steps with nodeId and highlightEdge
 8. Include detailed variables in each step
 9. Map console.log output to appropriate steps
-
 Return ONLY valid JSON with this structure:
 
 {

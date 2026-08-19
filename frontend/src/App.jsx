@@ -2,12 +2,15 @@ import React, { useState, useRef, useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import VisualizePage from "./pages/VisualizePage";
 import ReviewPage from "./pages/ReviewPage";
+import HistoryPage from "./pages/HistoryPage";
+import LearnPage from "./pages/LearnPage";
 import GoogleLoginButton from "./components/GoogleLoginButton";
 import GoogleButtonBoundary from "./components/GoogleButtonBoundary";
 import {
   Search,
   Bell,
   LayoutDashboard,
+  Clock,
   User,
   LogOut,
   Heart,
@@ -180,6 +183,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
     { label: "Learn", value: "learn" },
     { label: "Practice", value: "practice" },
     { label: "AI Review", value: "review" },
+    { label: "History", value: "history", auth: true },
     { label: "Dashboard", value: "dashboard", auth: true },
   ];
 
@@ -315,6 +319,23 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                     <LayoutDashboard size={15} /> Dashboard
                   </button>
                   <button
+                    onClick={() => goTo("history")}
+                    style={{
+                      width: "100%",
+                      padding: "10px 16px",
+                      textAlign: "left",
+                      background: "transparent",
+                      color: THEME.dark,
+                      fontSize: "14px",
+                      borderBottom: `1px solid ${THEME.border}`,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <Clock size={15} /> History
+                  </button>
+                  <button
                     onClick={onLogout}
                     style={{
                       width: "100%",
@@ -396,14 +417,14 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
 // =========================================================================
 // HOME PAGE
 // =========================================================================
-const HomePage = ({ setPage }) => {
+const HomePage = ({ setPage, onSelectTopic }) => {
   const dataStructures = [
-    { Icon: BarChart2, name: "Arrays", desc: "Linear collection of elements stored in contiguous memory.", color: THEME.purple },
-    { Icon: Link2, name: "Linked Lists", desc: "Elements connected in a sequence.", color: THEME.green },
-    { Icon: Layers, name: "Stacks", desc: "LIFO principle – Last In, First Out.", color: THEME.primary },
-    { Icon: ListOrdered, name: "Queues", desc: "FIFO principle – First In, First Out.", color: THEME.orange },
-    { Icon: TreePine, name: "Trees", desc: "Hierarchical structure with a root node.", color: THEME.green },
-    { Icon: Share2, name: "Graphs", desc: "Non-linear structure of nodes and edges.", color: THEME.blue },
+    { key: "arrays", Icon: BarChart2, name: "Arrays", desc: "Linear collection of elements stored in contiguous memory.", color: THEME.purple },
+    { key: "linked_lists", Icon: Link2, name: "Linked Lists", desc: "Elements connected in a sequence.", color: THEME.green },
+    { key: "stacks", Icon: Layers, name: "Stacks", desc: "LIFO principle – Last In, First Out.", color: THEME.primary },
+    { key: "queues", Icon: ListOrdered, name: "Queues", desc: "FIFO principle – First In, First Out.", color: THEME.orange },
+    { key: "trees", Icon: TreePine, name: "Trees", desc: "Hierarchical structure with a root node.", color: THEME.green },
+    { key: "graphs", Icon: Share2, name: "Graphs", desc: "Non-linear structure of nodes and edges.", color: THEME.blue },
   ];
 
   const stats = [
@@ -513,6 +534,7 @@ const HomePage = ({ setPage }) => {
             {dataStructures.map((ds, i) => (
               <div
                 key={i}
+                onClick={() => onSelectTopic(ds.key)}
                 style={{
                   background: THEME.white,
                   padding: "24px 20px",
@@ -1180,6 +1202,7 @@ const DashboardPage = ({ user, setUser }) => {
 // =========================================================================
 const App = () => {
   const [page, setPage] = useState(() => sessionStorage.getItem("cp_current_page") || "home");
+  const [learnTopic, setLearnTopic] = useState(null);
 
   useEffect(() => {
     sessionStorage.setItem("cp_current_page", page);
@@ -1206,11 +1229,13 @@ const App = () => {
     <>
       <GlobalStyles />
       <Navbar page={page} setPage={setPage} user={user} onLogout={onLogout} />
-      {page === "home" && <HomePage setPage={setPage} />}
+      {page === "home" && <HomePage setPage={setPage} onSelectTopic={(key) => { setLearnTopic(key); setPage("learn"); }} />}
       {page === "login" && <AuthPage type="login" setPage={setPage} onAuth={onAuth} />}
       {page === "signup" && <AuthPage type="signup" setPage={setPage} onAuth={onAuth} />}
       {page === "review" && <ReviewPage user={user} setPage={setPage} />}
+      {page === "history" && user && <HistoryPage />}
       {page === "visualize" && <VisualizePage user={user} setPage={setPage} />}
+      {page === "learn" && <LearnPage topic={learnTopic} setPage={setPage} setLearnTopic={setLearnTopic} />}
       {page === "dashboard" && user && <DashboardPage user={user} setUser={setUser} />}
     </>
   );
