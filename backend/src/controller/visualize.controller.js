@@ -99,7 +99,8 @@ CODE:
 ${code}
 
 IMPORTANT RULES:
-1. Detect the PRIMARY visualization type: "tree", "graph", "stack", "queue", "array", "linked_list", "class", "loop"
+1. The "type" field MUST be EXACTLY one of these 8 strings — do not invent new ones, do not use synonyms: "tree", "graph", "stack", "queue", "array", "linked_list", "class", "loop"
+   - Binary search, linear search, two-pointer, sliding-window, and any other array-scanning or array-searching algorithm ALL use type "array" — represent low/high/mid or left/right/target as named entries in "pointers", and use "highlightIndices" for the current search range or comparison index. Do NOT invent a type like "search" or "binary_search".
 2. For ARRAY visualizations: Create step-by-step sorting/searching animations with proper highlightIndices and pointers
 3. For GRAPH: Provide x,y coordinates for ALL nodes between 50-550 (x) and 50-250 (y)
 4. For STACK: Show each push/pop operation with proper stackState array
@@ -138,6 +139,37 @@ Return ONLY valid JSON with this structure:
         "swapped": true,
         "output": "Swapped 5 and 3",
         "variables": { "i": 0, "j": 1, "temp": 5 }
+      }
+    ]
+  }
+}
+
+For a BINARY SEARCH example, use type "array" like this:
+{
+  "type": "array",
+  "language": "${language}",
+  "title": "Binary Search",
+  "description": "Step-by-step binary search for target value",
+  "data": {
+    "initial": [1, 3, 5, 7, 9, 11, 13],
+    "steps": [
+      {
+        "step": 1,
+        "arrayState": [1, 3, 5, 7, 9, 11, 13],
+        "highlightIndices": [3],
+        "pointers": { "low": 0, "high": 6, "mid": 3 },
+        "description": "Check middle element at index 3 (value 7)",
+        "output": null,
+        "variables": { "low": 0, "high": 6, "mid": 3, "target": 11 }
+      },
+      {
+        "step": 2,
+        "arrayState": [1, 3, 5, 7, 9, 11, 13],
+        "highlightIndices": [5],
+        "pointers": { "low": 4, "high": 6, "mid": 5 },
+        "description": "Target > 7, search right half. New mid at index 5 (value 11)",
+        "output": "Found match",
+        "variables": { "low": 4, "high": 6, "mid": 5, "target": 11 }
       }
     ]
   }
@@ -193,7 +225,7 @@ Return ONLY valid JSON. No markdown, no backticks.
 `;
 
     const response = await client.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: prompt }],
       temperature: 0.1,
       response_format:{type:"json_object"},

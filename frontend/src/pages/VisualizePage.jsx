@@ -169,8 +169,28 @@ const navBtn = {
   background: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer",
 };
 
+// Types the AI sometimes returns as near-misses instead of the exact
+// enum value it's told to use. Normalizing these here means search
+// algorithms (binary search, linear search, two-pointer, sliding
+// window) always render as an array visualization instead of falling
+// through to the generic "not available" fallback card.
+const ARRAY_TYPE_ALIASES = [
+  "search",
+  "binary_search",
+  "binary search",
+  "linear_search",
+  "linear search",
+  "two_pointer",
+  "two pointer",
+  "sliding_window",
+  "sliding window",
+];
+
 function StepVisual({ type, data, step }) {
   if (!step) return null;
+
+  const normalizedType = ARRAY_TYPE_ALIASES.includes((type || "").toLowerCase()) ? "array" : type;
+  type = normalizedType;
 
   if (type === "array") {
   const arr = step.arrayState || data.initial;
@@ -319,7 +339,6 @@ function StepVisual({ type, data, step }) {
     );
   }
 
-  // class / loop / anything unmapped — readable flow card, never raw JSON
   return (
     <div style={{ textAlign: "center", maxWidth: 420 }}>
       <div style={{ fontSize: 13, color: COLORS.gray, marginBottom: 8 }}>

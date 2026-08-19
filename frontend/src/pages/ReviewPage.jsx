@@ -39,7 +39,7 @@ export default function ReviewPage() {
 
   return (
     <div style={{ padding: "48px 24px", maxWidth: 820, margin: "0 auto" }}>
-      <h1 style={{ fontSize: 30, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>AI Code Review</h1>
+      <h1 style={{ fontSize: 32, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>AI Code Review</h1>
       <p style={{ color: COLORS.gray, marginBottom: 28 }}>
         Describe or paste code — e.g. "Review this JavaScript function for bugs: function add(a,b){"{"}return a+b{"}"}"
       </p>
@@ -49,7 +49,7 @@ export default function ReviewPage() {
           rows={10}
           spellCheck={false}
           style={{
-            width: "100%", fontFamily: "'Fira Code', monospace", fontSize: 13.5, lineHeight: 1.6,
+            width: "100%", fontFamily: "'Fira Code', monospace", fontSize: 14.5, lineHeight: 1.6,
             padding: 14, borderRadius: 10, border: `1px solid ${COLORS.border}`, background: "#0f172a",
             color: "#e2e8f0", resize: "vertical",
           }}
@@ -79,14 +79,14 @@ export default function ReviewPage() {
         <div style={{ marginTop: 24, background: "#fff", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
             <span style={{
-              fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 999,
+              fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 999,
               background: "#eef2ff", color: COLORS.primary, textTransform: "uppercase",
             }}>
               {result.extension}
             </span>
             <button onClick={handleCopy} style={{
               padding: "5px 12px", borderRadius: 6, border: `1px solid ${COLORS.border}`,
-              background: "#fff", fontSize: 12.5, fontWeight: 600, cursor: "pointer",
+              background: "#fff", fontSize: 13.5, fontWeight: 600, cursor: "pointer",
             }}>
               {copied ? "Copied ✓" : "Copy"}
             </button>
@@ -105,10 +105,10 @@ function ReviewBody({ text }) {
   return (
     <div
       style={{
-        fontSize: 15,
+        fontSize: 16,
         lineHeight: 1.75,
         color: COLORS.dark,
-        fontFamily: "'Georgia', 'Times New Roman', serif",
+        fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       }}
     >
       <ReactMarkdown

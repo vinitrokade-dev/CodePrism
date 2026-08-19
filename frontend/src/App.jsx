@@ -219,7 +219,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                 style={{
                   background: "transparent",
                   color: page === item.value ? THEME.primary : THEME.gray,
-                  fontSize: "14px",
+                  fontSize: "15px",
                   fontWeight: page === item.value ? "700" : "600",
                   borderBottom: page === item.value ? `3px solid ${THEME.primary}` : "none",
                   paddingBottom: "8px",
@@ -242,7 +242,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                 border: "none",
                 flex: 1,
                 color: THEME.dark,
-                fontSize: "13px",
+                fontSize: "14px",
               }}
             />
           </div>
@@ -294,8 +294,8 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                   zIndex: 200,
                 }}>
                   <div style={{ padding: "12px 16px", borderBottom: `1px solid ${THEME.border}` }}>
-                    <div style={{ fontWeight: "700", color: THEME.dark, fontSize: "14px" }}>{user.name}</div>
-                    <div style={{ color: THEME.gray, fontSize: "12px" }}>{user.email}</div>
+                    <div style={{ fontWeight: "700", color: THEME.dark, fontSize: "15px" }}>{user.name}</div>
+                    <div style={{ color: THEME.gray, fontSize: "13px" }}>{user.email}</div>
                   </div>
                   <button
                     onClick={() => goTo("dashboard")}
@@ -305,7 +305,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                       textAlign: "left",
                       background: "transparent",
                       color: THEME.dark,
-                      fontSize: "13px",
+                      fontSize: "14px",
                       borderBottom: `1px solid ${THEME.border}`,
                       display: "flex",
                       alignItems: "center",
@@ -322,7 +322,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                       textAlign: "left",
                       background: "transparent",
                       color: THEME.red,
-                      fontSize: "13px",
+                      fontSize: "14px",
                       display: "flex",
                       alignItems: "center",
                       gap: "8px",
@@ -341,7 +341,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                 color: THEME.white,
                 padding: "10px 22px",
                 borderRadius: "999px",
-                fontSize: "13px",
+                fontSize: "14px",
                 fontWeight: "700",
               }}
             >
@@ -379,7 +379,7 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
                 textAlign: "left",
                 padding: "12px 8px",
                 color: page === item.value ? THEME.primary : THEME.dark,
-                fontSize: "15px",
+                fontSize: "16px",
                 fontWeight: "600",
                 borderBottom: `1px solid ${THEME.border}`,
               }}
@@ -430,10 +430,10 @@ const HomePage = ({ setPage }) => {
                 marginBottom: "20px",
               }}>
                 <Heart size={13} color={THEME.red} fill={THEME.red} />
-                <span style={{ color: THEME.red, fontSize: "12px", fontWeight: "700" }}>Built for developers. Loved by learners.</span>
+                <span style={{ color: THEME.red, fontSize: "13px", fontWeight: "700" }}>Built for developers. Loved by learners.</span>
               </div>
 
-              <h1 style={{ fontSize: "48px", fontWeight: "800", marginBottom: "16px", lineHeight: "1.1" }}>
+              <h1 style={{ fontSize: "52px", fontWeight: "800", marginBottom: "16px", lineHeight: "1.1" }}>
                 <span style={{ color: THEME.primary }}>Visualize.</span>
                 <br />
                 <span style={{ color: THEME.primary }}>Understand.</span>
@@ -459,7 +459,7 @@ const HomePage = ({ setPage }) => {
                     color: THEME.white,
                     padding: "14px 28px",
                     borderRadius: "8px",
-                    fontSize: "15px",
+                    fontSize: "16px",
                     fontWeight: "700",
                     boxShadow: "0 4px 16px rgba(99,102,241,0.3)",
                     display: "flex",
@@ -476,7 +476,7 @@ const HomePage = ({ setPage }) => {
                     color: THEME.primary,
                     padding: "14px 28px",
                     borderRadius: "8px",
-                    fontSize: "15px",
+                    fontSize: "16px",
                     fontWeight: "700",
                     border: `1px solid ${THEME.border}`,
                     display: "flex",
@@ -505,8 +505,8 @@ const HomePage = ({ setPage }) => {
       <section style={{ padding: "80px 0" }}>
         <div className="container">
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
-            <h2 style={{ fontSize: "36px", fontWeight: "800", marginBottom: "12px", color: THEME.dark }}>Explore Data Structures</h2>
-            <p style={{ color: THEME.gray, fontSize: "15px" }}>Master arrays, linked lists, stacks, queues, trees, and graphs</p>
+            <h2 style={{ fontSize: "38px", fontWeight: "800", marginBottom: "12px", color: THEME.dark }}>Explore Data Structures</h2>
+            <p style={{ color: THEME.gray, fontSize: "16px" }}>Master arrays, linked lists, stacks, queues, trees, and graphs</p>
           </div>
 
           <div className="grid-6">
@@ -535,8 +535,8 @@ const HomePage = ({ setPage }) => {
                 <div style={{ display: "flex", justifyContent: "center", marginBottom: "12px" }}>
                   <ds.Icon size={30} color={ds.color} strokeWidth={1.75} />
                 </div>
-                <h3 style={{ fontSize: "15px", fontWeight: "700", marginBottom: "6px", color: ds.color }}>{ds.name}</h3>
-                <p style={{ fontSize: "12px", color: THEME.gray, lineHeight: "1.6" }}>{ds.desc}</p>
+                <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "6px", color: ds.color }}>{ds.name}</h3>
+                <p style={{ fontSize: "13px", color: THEME.gray, lineHeight: "1.6" }}>{ds.desc}</p>
                 <div style={{ marginTop: "12px", display: "flex", justifyContent: "center" }}>
                   <ArrowRight size={14} color={THEME.gray} />
                 </div>
@@ -571,7 +571,7 @@ const HomePage = ({ setPage }) => {
                   color: THEME.primary,
                   marginBottom: "4px",
                 }}>{stat.value}</div>
-                <div style={{ fontSize: "13px", color: THEME.gray }}>{stat.label}</div>
+                <div style={{ fontSize: "14px", color: THEME.gray }}>{stat.label}</div>
               </div>
             ))}
           </div>
@@ -580,7 +580,7 @@ const HomePage = ({ setPage }) => {
 
       <section style={{ padding: "80px 0", textAlign: "center" }}>
         <div className="container">
-          <h2 style={{ fontSize: "36px", fontWeight: "800", marginBottom: "16px", color: THEME.dark }}>Ready to master DSA?</h2>
+          <h2 style={{ fontSize: "38px", fontWeight: "800", marginBottom: "16px", color: THEME.dark }}>Ready to master DSA?</h2>
           <p style={{ color: THEME.gray, marginBottom: "32px", fontSize: "16px", maxWidth: "500px", margin: "0 auto 32px" }}>
             Join thousands of developers mastering data structures and algorithms through interactive visualizations.
           </p>
@@ -592,7 +592,7 @@ const HomePage = ({ setPage }) => {
               padding: "16px 40px",
               borderRadius: "8px",
               fontWeight: "700",
-              fontSize: "15px",
+              fontSize: "16px",
               boxShadow: "0 4px 16px rgba(99,102,241,0.3)",
               display: "inline-flex",
               alignItems: "center",
@@ -610,7 +610,7 @@ const HomePage = ({ setPage }) => {
         padding: "24px 0",
         textAlign: "center",
         color: THEME.gray,
-        fontSize: "13px",
+        fontSize: "14px",
       }}>
         <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
           © 2026 CodePrism. Built with <Heart size={13} color={THEME.red} fill={THEME.red} /> for developers.
@@ -677,7 +677,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
         animation: "slideUp 0.6s ease",
       }}>
         <h2 style={{
-          fontSize: "24px",
+          fontSize: "26px",
           fontWeight: "800",
           marginBottom: "8px",
           textAlign: "center",
@@ -687,7 +687,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
         </h2>
         <p style={{
           color: THEME.gray,
-          fontSize: "14px",
+          fontSize: "15px",
           textAlign: "center",
           marginBottom: "32px",
         }}>
@@ -697,7 +697,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
         {!isLogin && (
           <>
             <label style={{
-              fontSize: "12px",
+              fontSize: "13px",
               fontWeight: "700",
               color: THEME.dark,
               display: "block",
@@ -711,7 +711,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
                 border: `1px solid ${THEME.border}`,
                 background: THEME.lightGray,
                 color: THEME.dark,
-                fontSize: "14px",
+                fontSize: "15px",
                 marginBottom: "16px",
               }}
               placeholder="Your name"
@@ -722,7 +722,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
         )}
 
         <label style={{
-          fontSize: "12px",
+          fontSize: "13px",
           fontWeight: "700",
           color: THEME.dark,
           display: "block",
@@ -736,7 +736,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
             border: `1px solid ${THEME.border}`,
             background: THEME.lightGray,
             color: THEME.dark,
-            fontSize: "14px",
+            fontSize: "15px",
             marginBottom: "16px",
           }}
           type="email"
@@ -746,7 +746,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
         />
 
         <label style={{
-          fontSize: "12px",
+          fontSize: "13px",
           fontWeight: "700",
           color: THEME.dark,
           display: "block",
@@ -760,7 +760,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
             border: `1px solid ${THEME.border}`,
             background: THEME.lightGray,
             color: THEME.dark,
-            fontSize: "14px",
+            fontSize: "15px",
             marginBottom: "20px",
           }}
           type="password"
@@ -775,7 +775,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
             color: THEME.red,
             padding: "10px 12px",
             borderRadius: "6px",
-            fontSize: "12px",
+            fontSize: "13px",
             marginBottom: "16px",
             border: `1px solid rgba(239,68,68,0.2)`,
             display: "flex",
@@ -797,7 +797,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
             border: "none",
             borderRadius: "8px",
             fontWeight: "700",
-            fontSize: "14px",
+            fontSize: "15px",
             cursor: loading ? "not-allowed" : "pointer",
             marginBottom: "16px",
             boxShadow: "0 4px 12px rgba(99,102,241,0.2)",
@@ -808,7 +808,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
 
         <div style={{ display: "flex", alignItems: "center", gap: "12px", margin: "16px 0" }}>
           <div style={{ flex: 1, height: "1px", background: THEME.border }} />
-          <span style={{ color: THEME.gray, fontSize: "12px" }}>OR</span>
+          <span style={{ color: THEME.gray, fontSize: "13px" }}>OR</span>
           <div style={{ flex: 1, height: "1px", background: THEME.border }} />
         </div>
 
@@ -821,7 +821,7 @@ const AuthPage = ({ type, setPage, onAuth }) => {
         </GoogleButtonBoundary>
 
         <p style={{
-          fontSize: "13px",
+          fontSize: "14px",
           color: THEME.gray,
           textAlign: "center",
           marginTop: "20px",
@@ -956,26 +956,26 @@ const DashboardPage = ({ user, setUser }) => {
               {!editing ? (
                 <>
                   <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                    <h1 style={{ fontSize: "24px", fontWeight: "800", color: THEME.dark }}>
+                    <h1 style={{ fontSize: "26px", fontWeight: "800", color: THEME.dark }}>
                       {user?.name}
                     </h1>
                     {user?.username && (
-                      <span style={{ color: THEME.gray, fontSize: "14px" }}>
+                      <span style={{ color: THEME.gray, fontSize: "15px" }}>
                         @{user.username}
                       </span>
                     )}
                   </div>
 
-                  <div style={{ color: THEME.gray, fontSize: "13px", marginTop: "6px" }}>
+                  <div style={{ color: THEME.gray, fontSize: "14px", marginTop: "6px" }}>
                     {user?.email}
                   </div>
 
                   {user?.bio ? (
-                    <p style={{ color: THEME.dark, fontSize: "14px", marginTop: "14px", lineHeight: "1.6" }}>
+                    <p style={{ color: THEME.dark, fontSize: "15px", marginTop: "14px", lineHeight: "1.6" }}>
                       {user.bio}
                     </p>
                   ) : (
-                    <p style={{ color: THEME.lightText, fontSize: "13px", marginTop: "14px", fontStyle: "italic" }}>
+                    <p style={{ color: THEME.lightText, fontSize: "14px", marginTop: "14px", fontStyle: "italic" }}>
                       No bio added yet.
                     </p>
                   )}
@@ -988,7 +988,7 @@ const DashboardPage = ({ user, setUser }) => {
                       color: THEME.dark,
                       padding: "9px 18px",
                       borderRadius: "8px",
-                      fontSize: "13px",
+                      fontSize: "14px",
                       fontWeight: "700",
                       display: "inline-flex",
                       alignItems: "center",
@@ -1000,7 +1000,7 @@ const DashboardPage = ({ user, setUser }) => {
                 </>
               ) : (
                 <>
-                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                  <label style={{ fontSize: "13px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
                     NAME
                   </label>
                   <input
@@ -1011,7 +1011,7 @@ const DashboardPage = ({ user, setUser }) => {
                       border: `1px solid ${THEME.border}`,
                       background: THEME.lightGray,
                       color: THEME.dark,
-                      fontSize: "14px",
+                      fontSize: "15px",
                       marginBottom: "14px",
                     }}
                     value={form.name}
@@ -1019,7 +1019,7 @@ const DashboardPage = ({ user, setUser }) => {
                     placeholder="Your full name"
                   />
 
-                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                  <label style={{ fontSize: "13px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
                     USERNAME
                   </label>
                   <input
@@ -1030,7 +1030,7 @@ const DashboardPage = ({ user, setUser }) => {
                       border: `1px solid ${THEME.border}`,
                       background: THEME.lightGray,
                       color: THEME.dark,
-                      fontSize: "14px",
+                      fontSize: "15px",
                       marginBottom: "14px",
                     }}
                     value={form.username}
@@ -1038,7 +1038,7 @@ const DashboardPage = ({ user, setUser }) => {
                     placeholder="e.g. vinit_dev"
                   />
 
-                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                  <label style={{ fontSize: "13px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
                     EMAIL
                   </label>
                   <input
@@ -1049,7 +1049,7 @@ const DashboardPage = ({ user, setUser }) => {
                       border: `1px solid ${THEME.border}`,
                       background: THEME.lightGray,
                       color: THEME.lightText,
-                      fontSize: "14px",
+                      fontSize: "15px",
                       marginBottom: "14px",
                       cursor: "not-allowed",
                     }}
@@ -1058,7 +1058,7 @@ const DashboardPage = ({ user, setUser }) => {
                     title="Email can't be changed"
                   />
 
-                  <label style={{ fontSize: "12px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
+                  <label style={{ fontSize: "13px", fontWeight: "700", color: THEME.dark, display: "block", marginBottom: "6px" }}>
                     BIO
                   </label>
                   <textarea
@@ -1069,7 +1069,7 @@ const DashboardPage = ({ user, setUser }) => {
                       border: `1px solid ${THEME.border}`,
                       background: THEME.lightGray,
                       color: THEME.dark,
-                      fontSize: "14px",
+                      fontSize: "15px",
                       marginBottom: "14px",
                       minHeight: "70px",
                       resize: "vertical",
@@ -1085,7 +1085,7 @@ const DashboardPage = ({ user, setUser }) => {
                       color: THEME.red,
                       padding: "8px 12px",
                       borderRadius: "6px",
-                      fontSize: "12px",
+                      fontSize: "13px",
                       marginBottom: "14px",
                     }}>
                       {saveError}
@@ -1101,7 +1101,7 @@ const DashboardPage = ({ user, setUser }) => {
                         color: THEME.white,
                         padding: "9px 20px",
                         borderRadius: "8px",
-                        fontSize: "13px",
+                        fontSize: "14px",
                         fontWeight: "700",
                         cursor: saving ? "not-allowed" : "pointer",
                         opacity: saving ? 0.7 : 1,
@@ -1117,7 +1117,7 @@ const DashboardPage = ({ user, setUser }) => {
                         color: THEME.dark,
                         padding: "9px 20px",
                         borderRadius: "8px",
-                        fontSize: "13px",
+                        fontSize: "14px",
                         fontWeight: "700",
                       }}
                     >
@@ -1144,7 +1144,7 @@ const DashboardPage = ({ user, setUser }) => {
             <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>
               <Zap size={26} color={THEME.primary} strokeWidth={1.75} />
             </div>
-            <div style={{ color: THEME.gray, fontSize: "12px", marginBottom: "6px", fontWeight: "700" }}>
+            <div style={{ color: THEME.gray, fontSize: "13px", marginBottom: "6px", fontWeight: "700" }}>
               CODE REVIEWS
             </div>
             <div style={{ fontSize: "26px", fontWeight: "800", color: THEME.primary }}>
@@ -1162,7 +1162,7 @@ const DashboardPage = ({ user, setUser }) => {
             <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>
               <PlayCircle size={26} color={THEME.primary} strokeWidth={1.75} />
             </div>
-            <div style={{ color: THEME.gray, fontSize: "12px", marginBottom: "6px", fontWeight: "700" }}>
+            <div style={{ color: THEME.gray, fontSize: "13px", marginBottom: "6px", fontWeight: "700" }}>
               CODE VISUALIZATIONS
             </div>
             <div style={{ fontSize: "26px", fontWeight: "800", color: THEME.primary }}>
