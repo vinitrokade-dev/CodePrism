@@ -198,6 +198,46 @@ const ARRAY_TYPE_ALIASES = [
   "dictionary",
   "unordered_map",
   "unordered map",
+  "priority_queue",
+  "priority queue",
+  "heap",
+  "min_heap",
+  "min heap",
+  "max_heap",
+  "max heap",
+  "matrix",
+  "2d_array",
+  "2d array",
+  "grid",
+  "string",
+  "char_array",
+  "char array",
+  "substring",
+];
+
+const QUEUE_TYPE_ALIASES = [
+  "deque",
+  "double_ended_queue",
+  "double ended queue",
+  "circular_queue",
+  "circular queue",
+];
+
+const SET_LIKE_TYPES = [
+  "set",
+  "hash_set",
+  "hash set",
+  "unordered_set",
+  "unordered set",
+  "hash_table",
+  "hash table",
+  "hashmap",
+  "hash_map",
+  "hash map",
+  "map",
+  "dictionary",
+  "unordered_map",
+  "unordered map",
 ];
 
 // Structural fallback: if the AI's "type" string isn't one of the 8 known
@@ -211,6 +251,7 @@ function detectRenderType(type, data, step) {
 
   if (KNOWN.includes(t)) return t;
   if (ARRAY_TYPE_ALIASES.includes(t)) return "array";
+  if (QUEUE_TYPE_ALIASES.includes(t)) return "queue";
 
   // Structural checks — look at what the step actually contains
   if (step?.arrayState !== undefined) return "array";
@@ -236,7 +277,7 @@ function detectRenderType(type, data, step) {
 function StepVisual({ type, data, step }) {
   if (!step) return null;
 
-  const isSetLike = ["set", "hash_set", "hash set", "unordered_set", "unordered set", "hash_table", "hash table", "hashmap", "hash_map", "hash map", "map", "dictionary", "unordered_map", "unordered map"].includes((type || "").toLowerCase());
+  const isSetLike = SET_LIKE_TYPES.includes((type || "").toLowerCase());
   type = detectRenderType(type, data, step);
 
   if (type === "array") {

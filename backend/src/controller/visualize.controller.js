@@ -117,7 +117,8 @@ IMPORTANT RULES:
 7. For TREE: Show insertion/traversal steps with nodeId and highlightEdge
 8. Include detailed variables in each step
 9. Map console.log output to appropriate steps
-Return ONLY valid JSON with this structure:
+
+Return ONLY valid JSON. No markdown, no backticks.
 
 {
   "type": "array",
@@ -227,9 +228,48 @@ For GRAPH type, provide proper coordinates:
     ]
   }
 }
-
+For SETS/HASHMAPS built incrementally (like unordered_set, HashSet), each array element must be its own SEPARATE string — never concatenate values together into one string:
+{
+  "type": "array",
+  "language": "${language}",
+  "title": "Building a Set",
+  "description": "Inserting elements one by one into an unordered_set",
+  "data": {
+    "initial": [],
+    "steps": [
+      {
+        "step": 1,
+        "arrayState": ["100"],
+        "highlightIndices": [0],
+        "pointers": {},
+        "description": "Insert 100 into set",
+        "output": null,
+        "variables": { "x": 100 }
+      },
+      {
+        "step": 2,
+        "arrayState": ["100", "4"],
+        "highlightIndices": [1],
+        "pointers": {},
+        "description": "Insert 4 into set",
+        "output": null,
+        "variables": { "x": 4 }
+      },
+      {
+        "step": 3,
+        "arrayState": ["100", "4", "200"],
+        "highlightIndices": [2],
+        "pointers": {},
+        "description": "Insert 200 into set",
+        "output": null,
+        "variables": { "x": 200 }
+      }
+    ]
+  }
+}
+NOTICE: "arrayState" is an ARRAY of separate string entries, one per element — it is NEVER a single concatenated string like "1004200". Each element is its own array index.
 Return ONLY valid JSON. No markdown, no backticks.
-`;
+`
 
     const response = await client.chat.completions.create({
       model: "openai/gpt-oss-120b",

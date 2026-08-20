@@ -174,16 +174,18 @@ export default function HistoryPage() {
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
                           components={{
-                            code: ({ inline, children, ...props }) =>
-                              inline ? (
+                            code: ({ className, children, ...props }) => {
+                              const isBlock = /language-/.test(className || "") || String(children).includes("\n");
+                              return isBlock ? (
+                                <pre style={{ background: "#0f172a", color: "#e2e8f0", padding: 14, borderRadius: 10, fontFamily: "'Fira Code', monospace", fontSize: 13, overflowX: "auto", margin: "12px 0" }}>
+                                  <code className={className} {...props}>{children}</code>
+                                </pre>
+                              ) : (
                                 <code style={{ background: "#f1f5f9", color: "#c026d3", padding: "2px 6px", borderRadius: 5, fontFamily: "'Fira Code', monospace", fontSize: "0.9em" }} {...props}>
                                   {children}
                                 </code>
-                              ) : (
-                                <pre style={{ background: "#0f172a", color: "#e2e8f0", padding: 14, borderRadius: 10, fontFamily: "'Fira Code', monospace", fontSize: 13, overflowX: "auto", margin: "12px 0" }}>
-                                  <code {...props}>{children}</code>
-                                </pre>
-                              ),
+                              );
+                            },
                           }}
                         >
                           {review.review}

@@ -125,8 +125,27 @@ function ReviewBody({ text }) {
           li: (props) => <li style={{ margin: "4px 0" }} {...props} />,
           hr: () => <hr style={{ border: "none", borderTop: `1px solid ${COLORS.border}`, margin: "18px 0" }} />,
           a: (props) => <a style={{ color: COLORS.primary }} {...props} />,
-          code: ({ inline, children, ...props }) =>
-            inline ? (
+          code: ({ className, children, ...props }) => {
+            const hasLanguageClass = /language-/.test(className || "");
+            const hasNewline = String(children).includes("\n");
+            const isBlock = hasLanguageClass || hasNewline;
+
+            return isBlock ? (
+              <pre
+                style={{
+                  background: "#0f172a",
+                  color: "#e2e8f0",
+                  padding: 14,
+                  borderRadius: 10,
+                  fontFamily: "'Fira Code', monospace",
+                  fontSize: 13,
+                  overflowX: "auto",
+                  margin: "12px 0",
+                }}
+              >
+                <code className={className} {...props}>{children}</code>
+              </pre>
+            ) : (
               <code
                 style={{
                   background: "#f1f5f9",
@@ -140,22 +159,8 @@ function ReviewBody({ text }) {
               >
                 {children}
               </code>
-            ) : (
-              <pre
-                style={{
-                  background: "#0f172a",
-                  color: "#e2e8f0",
-                  padding: 14,
-                  borderRadius: 10,
-                  fontFamily: "'Fira Code', monospace",
-                  fontSize: 13,
-                  overflowX: "auto",
-                  margin: "12px 0",
-                }}
-              >
-                <code {...props}>{children}</code>
-              </pre>
-            ),
+            );
+          },
           table: (props) => (
             <div style={{ overflowX: "auto", margin: "14px 0" }}>
               <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }} {...props} />
