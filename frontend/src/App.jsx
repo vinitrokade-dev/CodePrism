@@ -4,6 +4,7 @@ import VisualizePage from "./pages/VisualizePage";
 import ReviewPage from "./pages/ReviewPage";
 import HistoryPage from "./pages/HistoryPage";
 import LearnPage from "./pages/LearnPage";
+import PracticePage from "./pages/PracticePage";
 import GoogleLoginButton from "./components/GoogleLoginButton";
 import GoogleButtonBoundary from "./components/GoogleButtonBoundary";
 import {
@@ -513,9 +514,9 @@ const HomePage = ({ setPage, onSelectTopic }) => {
             <div className="hero-right" style={{ animation: "slideInRight 0.6s ease" }}>
               <div style={{ animation: "float 3s ease-in-out infinite", maxWidth: "420px", width: "100%" }}>
                 <img
-                  src="/src/assets/hero-dev.png"
+                  src="/src/assets/codeprism_1408x1008.png"
                   alt="Developer working at laptop"
-                  style={{ width: "100%", height: "auto", display: "block" }}
+                  style={{ width: "150%", height: "auto", display: "block" }}
                 />
               </div>
             </div>
@@ -1236,6 +1237,7 @@ const App = () => {
       {page === "history" && user && <HistoryPage />}
       {page === "visualize" && <VisualizePage user={user} setPage={setPage} />}
       {page === "learn" && <LearnPage topic={learnTopic} setPage={setPage} setLearnTopic={setLearnTopic} />}
+      {page === "practice" && <PracticePage setPage={setPage} />}
       {page === "dashboard" && user && <DashboardPage user={user} setUser={setUser} />}
     </>
   );
