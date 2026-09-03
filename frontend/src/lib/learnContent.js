@@ -58,6 +58,17 @@ const learnContent = {
     ],
     whenNot:
       "Avoid arrays when you need frequent insertions/deletions in the middle of the collection — a linked list handles that in O(1) once you have a reference to the node, versus O(n) for an array.",
+    advantages: [
+      "Constant-time access to any element via its index",
+      "Excellent cache locality — contiguous memory means faster iteration than pointer-based structures",
+      "Simple to implement and reason about; supported natively in every language",
+      "Low memory overhead per element (no extra pointers like a linked list needs)",
+    ],
+    disadvantages: [
+      "Fixed size in many languages — resizing a full static array means allocating a new block and copying everything, O(n)",
+      "Insertion or deletion in the middle requires shifting every subsequent element, O(n)",
+      "Wastes memory if the array is over-allocated to leave room for growth",
+    ],
   },
 
   linked_lists: {
@@ -112,6 +123,16 @@ const learnContent = {
     ],
     whenNot:
       "Avoid linked lists when you need fast random access by index, or when memory overhead per node (extra pointer) matters — arrays are more cache-friendly and memory-efficient for pure sequential storage.",
+    advantages: [
+      "Dynamic size — grows and shrinks without needing to reallocate or copy the whole structure",
+      "O(1) insertion and deletion once you have a reference to the node, no shifting required",
+      "No wasted pre-allocated space, unlike an oversized array",
+    ],
+    disadvantages: [
+      "No random access — reaching the k-th element always takes O(n)",
+      "Extra memory per node for the pointer(s), and worse cache locality than an array since nodes can live anywhere in memory",
+      "Reversing, searching, or traversing backward (in a singly linked list) is more work than the array equivalent",
+    ],
   },
 
   stacks: {
@@ -162,6 +183,15 @@ const learnContent = {
     ],
     whenNot:
       "Avoid a stack when you need access to elements other than the top, or when processing order matters as FIFO instead of LIFO — use a queue instead.",
+    advantages: [
+      "All core operations (push, pop, peek) run in O(1)",
+      "Simple to implement on top of either an array or a linked list",
+      "Naturally models nested/recursive structures — matching parentheses, function calls, undo history",
+    ],
+    disadvantages: [
+      "No access to elements other than the top without popping through everything above them",
+      "Fixed-capacity array-backed stacks can overflow if not resized dynamically",
+    ],
   },
 
   queues: {
@@ -211,6 +241,15 @@ const learnContent = {
     ],
     whenNot:
       "Avoid a queue when you need LIFO order (use a stack) or when priority — not arrival order — should determine processing order (use a priority queue/heap instead).",
+    advantages: [
+      "Enqueue and dequeue both run in O(1) with a proper implementation",
+      "Naturally preserves fairness — first come, first served — which matches many real-world processes directly",
+      "Essential for level-order/BFS traversal of trees and graphs",
+    ],
+    disadvantages: [
+      "No random access to elements in the middle",
+      "A naive array-based dequeue (using shift()) is O(n) — needs a circular buffer or front-pointer trick to stay O(1)",
+    ],
   },
 
   trees: {
@@ -265,6 +304,16 @@ const learnContent = {
     ],
     whenNot:
       "Avoid an unbalanced BST when insertions are already sorted or near-sorted — it degenerates into a linked list with O(n) operations. Use a self-balancing tree (AVL, Red-Black) if that's a risk.",
+    advantages: [
+      "Search, insert, and delete all run in O(log n) on average — much faster than a linked list's O(n)",
+      "Maintains sorted order automatically as elements are inserted (in-order traversal yields sorted output)",
+      "Naturally models hierarchical relationships that arrays and linked lists can't represent cleanly",
+    ],
+    disadvantages: [
+      "An unbalanced tree degrades to O(n) — worst case looks just like a linked list",
+      "More complex to implement correctly than arrays or linked lists, especially deletion and rebalancing",
+      "Extra memory overhead per node for left/right (and sometimes parent) pointers",
+    ],
   },
 
   graphs: {
@@ -311,6 +360,16 @@ const learnContent = {
     ],
     whenNot:
       "Avoid a graph when your data is strictly hierarchical with no cycles and a single root — a tree is simpler and more memory-efficient in that case.",
+    advantages: [
+      "The most flexible structure available — can model virtually any relationship between entities, including cycles",
+      "Adjacency lists give efficient O(V + E) space and traversal for sparse, real-world graphs",
+      "A huge, well-studied algorithm toolkit exists (shortest path, minimum spanning tree, topological sort, and more)",
+    ],
+    disadvantages: [
+      "More complex to implement and reason about than linear or tree structures",
+      "An adjacency matrix wastes O(V²) space on sparse graphs where most vertex pairs aren't connected",
+      "Some algorithms (like all-pairs shortest path) can be computationally expensive on large graphs",
+    ],
   },
 };
 

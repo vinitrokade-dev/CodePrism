@@ -6,6 +6,7 @@ import visualizeRoutes from "./routes/visualize.routes.js";
 import historyRoutes   from "./routes/history.routes.js";   
 import profileRoutes   from "./routes/profile.routes.js";   
 import googleRoutes from "./routes/google.routes.js";
+import practiceRoutes from "./routes/practice.routes.js"
 const app = express();
 
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
@@ -20,7 +21,7 @@ app.use("/auth", googleRoutes);
 app.use("/api",     visualizeRoutes);
 app.use("/history",historyRoutes);
 app.use("/profile", profileRoutes);   
-
+app.use("/practice",practiceRoutes)
 app.post('/ai/get-reviews',async(req,res)=>{{
 try{
 res.json({

@@ -113,7 +113,7 @@ function LearnGrid({ onSelectTopic }) {
 // DETAIL VIEW — full theory for one data structure
 // =========================================================================
 function TopicDetail({ topicKey, content, onBack, setPage }) {
-  const { name, color, definition, complexity, space, operations, useCases, whenNot } = content;
+  const { name, color, definition, complexity, space, operations, useCases, whenNot, advantages, disadvantages } = content;
 
   return (
     <div style={{ minHeight: "calc(100vh - 60px)", padding: "48px 24px", background: COLORS.bg }}>
@@ -191,6 +191,34 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
             ))}
           </div>
         </Section>
+
+        {/* Advantages / Disadvantages */}
+        {(advantages || disadvantages) && (
+          <Section title="Advantages & Disadvantages">
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              {advantages && (
+                <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 10, padding: 16 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#15803d", marginBottom: 10 }}>ADVANTAGES</div>
+                  <ul style={{ paddingLeft: 18, margin: 0 }}>
+                    {advantages.map((a, i) => (
+                      <li key={i} style={{ fontSize: 13.5, lineHeight: 1.7, color: COLORS.dark, marginBottom: 6 }}>{a}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {disadvantages && (
+                <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10, padding: 16 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#b91c1c", marginBottom: 10 }}>DISADVANTAGES</div>
+                  <ul style={{ paddingLeft: 18, margin: 0 }}>
+                    {disadvantages.map((d, i) => (
+                      <li key={i} style={{ fontSize: 13.5, lineHeight: 1.7, color: COLORS.dark, marginBottom: 6 }}>{d}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </Section>
+        )}
 
         {/* Use cases */}
         <Section title="Real-World Use Cases">
