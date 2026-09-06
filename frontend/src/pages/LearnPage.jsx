@@ -113,7 +113,7 @@ function LearnGrid({ onSelectTopic }) {
 // DETAIL VIEW — full theory for one data structure
 // =========================================================================
 function TopicDetail({ topicKey, content, onBack, setPage }) {
-  const { name, color, definition, complexity, space, operations, useCases, whenNot, advantages, disadvantages } = content;
+  const { name, color, definition, diagramSvg, complexity, space, operations, useCases, whenNot, advantages, disadvantages } = content;
 
   return (
     <div style={{ minHeight: "calc(100vh - 60px)", padding: "48px 24px", background: COLORS.bg }}>
@@ -137,6 +137,15 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
         <p style={{ fontSize: 15.5, lineHeight: 1.8, color: COLORS.dark, marginBottom: 32 }}>
           {definition}
         </p>
+
+        {diagramSvg && (
+          <div style={{
+            background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 14,
+            padding: 24, marginBottom: 32, display: "flex", justifyContent: "center",
+          }}>
+            <div dangerouslySetInnerHTML={{ __html: diagramSvg }} />
+          </div>
+        )}
 
         {/* Complexity table */}
         <Section title="Time & Space Complexity">

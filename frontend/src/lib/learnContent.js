@@ -9,6 +9,15 @@ const learnContent = {
   arrays: {
     name: "Arrays",
     color: "#7c3aed",
+    diagramSvg: `<svg viewBox="0 0 420 140" style="width:100%;max-width:420px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">CONTIGUOUS MEMORY</text>
+      ${[10, 20, 30, 40].map((v, i) => `
+        <rect x="${20 + i * 90}" y="35" width="70" height="50" rx="6" fill="#7c3aed15" stroke="#7c3aed" stroke-width="1.5"/>
+        <text x="${55 + i * 90}" y="66" font-size="16" font-weight="700" text-anchor="middle" fill="#1f2937">${v}</text>
+        <text x="${55 + i * 90}" y="102" font-size="11" fill="#6b7280" text-anchor="middle">index ${i}</text>
+        <text x="${55 + i * 90}" y="116" font-size="10" fill="#9ca3af" text-anchor="middle">addr 0x${(100 + i * 4).toString(16)}</text>
+      `).join("")}
+    </svg>`,
     definition:
       "An array is a linear collection of elements stored in contiguous memory locations, where each element can be accessed directly using its index. Because memory is allocated in one continuous block, arrays offer constant-time access to any element but are less flexible when it comes to resizing or inserting elements in the middle.",
     complexity: [
@@ -69,11 +78,36 @@ const learnContent = {
       "Insertion or deletion in the middle requires shifting every subsequent element, O(n)",
       "Wastes memory if the array is over-allocated to leave room for growth",
     ],
+    demo: {
+      type: "array",
+      title: "One pass of Bubble Sort",
+      data: { initial: [5, 3, 8, 1] },
+      steps: [
+        { arrayState: [5, 3, 8, 1], highlightIndices: [0, 1], pointers: { i: 0, j: 1 }, description: "Compare 5 and 3" },
+        { arrayState: [3, 5, 8, 1], highlightIndices: [0, 1], pointers: { i: 0, j: 1 }, description: "5 > 3 → swap" },
+        { arrayState: [3, 5, 8, 1], highlightIndices: [1, 2], pointers: { i: 1, j: 2 }, description: "Compare 5 and 8" },
+        { arrayState: [3, 5, 8, 1], highlightIndices: [2, 3], pointers: { i: 2, j: 3 }, description: "Compare 8 and 1" },
+        { arrayState: [3, 5, 1, 8], highlightIndices: [2, 3], pointers: { i: 2, j: 3 }, description: "8 > 1 → swap. Pass complete." },
+      ],
+    },
   },
 
   linked_lists: {
     name: "Linked Lists",
     color: "#10b981",
+    diagramSvg: `<svg viewBox="0 0 460 120" style="width:100%;max-width:460px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">NODES + POINTERS (scattered memory)</text>
+      ${[10, 20, 30].map((v, i) => `
+        <rect x="${20 + i * 140}" y="40" width="90" height="50" rx="6" fill="#10b98115" stroke="#10b981" stroke-width="1.5"/>
+        <line x1="${20 + i * 140 + 55}" y1="40" x2="${20 + i * 140 + 55}" y2="90" stroke="#10b981" stroke-width="1" stroke-dasharray="2,2"/>
+        <text x="${20 + i * 140 + 27}" y="70" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2937">${v}</text>
+        <text x="${20 + i * 140 + 82}" y="70" font-size="10" fill="#6b7280" text-anchor="middle">next</text>
+      `).join("")}
+      <line x1="110" y1="65" x2="160" y2="65" stroke="#10b981" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <line x1="250" y1="65" x2="300" y2="65" stroke="#10b981" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <text x="410" y="70" font-size="12" fill="#9ca3af">→ null</text>
+      <defs><marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#10b981"/></marker></defs>
+    </svg>`,
     definition:
       "A linked list is a linear data structure where elements (called nodes) are not stored in contiguous memory. Instead, each node holds a value and a pointer/reference to the next node in the sequence. This makes insertion and deletion very efficient at known positions, at the cost of losing constant-time random access.",
     complexity: [
@@ -133,11 +167,32 @@ const learnContent = {
       "Extra memory per node for the pointer(s), and worse cache locality than an array since nodes can live anywhere in memory",
       "Reversing, searching, or traversing backward (in a singly linked list) is more work than the array equivalent",
     ],
+    demo: {
+      type: "linked_list",
+      title: "Traversing a linked list",
+      data: { nodes: [{ id: 1, value: 10, next: 2 }, { id: 2, value: 20, next: 3 }, { id: 3, value: 30, next: null }] },
+      steps: [
+        { highlightId: 1, pointerLabel: "head", description: "Start at the head node (10)" },
+        { highlightId: 2, pointerLabel: "cur", description: "Move to next node (20)" },
+        { highlightId: 3, pointerLabel: "cur", description: "Move to next node (30) — this is the tail" },
+      ],
+    },
   },
 
   stacks: {
     name: "Stacks",
     color: "#6366f1",
+    diagramSvg: `<svg viewBox="0 0 260 200" style="width:100%;max-width:260px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">LIFO</text>
+      ${[30, 20, 10].map((v, i) => `
+        <rect x="60" y="${40 + i * 45}" width="100" height="38" rx="6" fill="#6366f115" stroke="#6366f1" stroke-width="1.5"/>
+        <text x="110" y="${64 + i * 45}" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2937">${v}</text>
+      `).join("")}
+      <text x="175" y="55" font-size="11" fill="#6366f1" font-weight="700">← top</text>
+      <line x1="200" y1="10" x2="110" y2="35" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <text x="205" y="12" font-size="10" fill="#6b7280">push</text>
+      <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#6366f1"/></marker></defs>
+    </svg>`,
     definition:
       "A stack is a linear data structure that follows the LIFO principle — Last In, First Out. Elements are added and removed from the same end, called the 'top' of the stack. Think of a stack of plates: you can only add or remove the topmost plate.",
     complexity: [
@@ -197,6 +252,20 @@ const learnContent = {
   queues: {
     name: "Queues",
     color: "#f59e0b",
+    diagramSvg: `<svg viewBox="0 0 420 130" style="width:100%;max-width:420px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">FIFO</text>
+      ${[10, 20, 30].map((v, i) => `
+        <rect x="${140 - i * 40}" y="40" width="70" height="50" rx="6" fill="#f59e0b15" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="${175 - i * 40}" y="70" font-size="15" font-weight="700" text-anchor="middle" fill="#1f2937">${v}</text>
+      `).join("")}
+      <text x="60" y="35" font-size="10" fill="#f59e0b" font-weight="700">front</text>
+      <text x="270" y="35" font-size="10" fill="#f59e0b" font-weight="700">rear</text>
+      <line x1="10" y1="65" x2="55" y2="65" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <text x="5" y="90" font-size="10" fill="#6b7280">dequeue</text>
+      <line x1="330" y1="65" x2="290" y2="65" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <text x="300" y="90" font-size="10" fill="#6b7280">enqueue</text>
+      <defs><marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f59e0b"/></marker></defs>
+    </svg>`,
     definition:
       "A queue is a linear data structure that follows the FIFO principle — First In, First Out. Elements are added at the 'rear' and removed from the 'front', just like a line of people waiting — whoever joined first gets served first.",
     complexity: [
@@ -255,6 +324,23 @@ const learnContent = {
   trees: {
     name: "Trees",
     color: "#10b981",
+    diagramSvg: `<svg viewBox="0 0 300 180" style="width:100%;max-width:300px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">BINARY SEARCH TREE</text>
+      <line x1="150" y1="45" x2="90" y2="95" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="150" y1="45" x2="210" y2="95" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="90" y1="105" x2="60" y2="150" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="90" y1="105" x2="120" y2="150" stroke="#d1d5db" stroke-width="1.5"/>
+      <circle cx="150" cy="35" r="22" fill="#10b98115" stroke="#10b981" stroke-width="1.5"/>
+      <text x="150" y="40" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2937">30</text>
+      <circle cx="90" cy="100" r="22" fill="#10b98115" stroke="#10b981" stroke-width="1.5"/>
+      <text x="90" y="105" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2937">15</text>
+      <circle cx="210" cy="100" r="22" fill="#10b98115" stroke="#10b981" stroke-width="1.5"/>
+      <text x="210" y="105" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2937">45</text>
+      <circle cx="60" cy="155" r="20" fill="#10b98115" stroke="#10b981" stroke-width="1.5"/>
+      <text x="60" y="160" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">5</text>
+      <circle cx="120" cy="155" r="20" fill="#10b98115" stroke="#10b981" stroke-width="1.5"/>
+      <text x="120" y="160" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">20</text>
+    </svg>`,
     definition:
       "A tree is a hierarchical, non-linear data structure made of nodes connected by edges, with one node designated as the root. Every node (except the root) has exactly one parent and can have zero or more children. A Binary Search Tree (BST) — the most commonly taught variant — additionally guarantees that for every node, all values in its left subtree are smaller and all values in its right subtree are larger.",
     complexity: [
@@ -319,6 +405,22 @@ const learnContent = {
   graphs: {
     name: "Graphs",
     color: "#3b82f6",
+    diagramSvg: `<svg viewBox="0 0 300 180" style="width:100%;max-width:300px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">VERTICES + EDGES</text>
+      <line x1="150" y1="45" x2="70" y2="100" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="150" y1="45" x2="230" y2="100" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="70" y1="100" x2="150" y2="150" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="230" y1="100" x2="150" y2="150" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="70" y1="100" x2="230" y2="100" stroke="#d1d5db" stroke-width="1.5"/>
+      <circle cx="150" cy="35" r="20" fill="#3b82f615" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="150" y="40" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">A</text>
+      <circle cx="70" cy="100" r="20" fill="#3b82f615" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="70" y="105" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">B</text>
+      <circle cx="230" cy="100" r="20" fill="#3b82f615" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="230" y="105" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">C</text>
+      <circle cx="150" cy="150" r="20" fill="#3b82f615" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="150" y="155" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">D</text>
+    </svg>`,
     definition:
       "A graph is a non-linear data structure consisting of a set of vertices (nodes) connected by edges. Unlike trees, graphs have no single root and can contain cycles. Edges can be directed or undirected, and weighted or unweighted, making graphs the most general and flexible way to represent relationships between entities.",
     complexity: [
