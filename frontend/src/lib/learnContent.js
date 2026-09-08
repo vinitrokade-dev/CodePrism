@@ -9,6 +9,27 @@ const learnContent = {
   arrays: {
     name: "Arrays",
     color: "#7c3aed",
+    beginnerExplanation: `Imagine a row of numbered lockers at a gym, all lined up right next to each other with no gaps. Locker 0, locker 1, locker 2, and so on. If someone tells you "go get whatever is in locker 3," you walk straight there — you don't have to open lockers 0, 1, and 2 first to find it. That's exactly what an array is: a row of storage slots sitting right next to each other in memory, each with its own number (called an index), and you can jump straight to any slot instantly just by knowing its number.
+
+**Why does "right next to each other" matter?**
+This is the single most important idea to understand about arrays, and it's the reason they behave the way they do. When you create an array, the computer doesn't scatter its elements randomly around memory — it reserves one continuous, unbroken block. Element 0 sits at some memory address, element 1 sits immediately after it, element 2 right after that, and so on. Because of this, the computer can calculate exactly where element \`i\` lives with simple math: \`address of element i = starting address + (i × size of each element)\`. No searching required — that's why reading \`arr[500000]\` takes exactly the same tiny amount of time as reading \`arr[0]\`. This is called O(1), or "constant time" access, and it's the array's superpower.
+
+**Why can't you just insert something in the middle for free?**
+Going back to the locker analogy: imagine all 20 lockers are full, and you need to squeeze a new item into locker 5's position. Since there's no gap, you'd have to shift the item in locker 5 to locker 6, locker 6's item to locker 7, locker 7's to locker 8, and so on, all the way to the end, just to free up space at locker 5. That's exactly what happens when you insert into the middle of an array — every element after the insertion point has to physically move over by one slot in memory. If you have a million elements and insert near the start, that's potentially a million shifts. This is why array insertion/deletion in the middle costs O(n) time — it scales with the size of the array.
+
+**What about adding to the very end?**
+That's usually cheap — if there's already free space reserved at the end of the block (which dynamic arrays like JavaScript arrays or Python lists keep as a buffer), you just drop the new value into that free slot. No shifting needed. That's why \`array.push()\` is fast (O(1) on average) while \`array.splice(0, 0, x)\` (inserting at the front) is slow (O(n)).
+
+**What happens when the array is full and you still want to add more?**
+This only matters for languages with fixed-size arrays (like raw arrays in C), but it's worth understanding conceptually because JavaScript/Python arrays handle it automatically behind the scenes. When a dynamic array runs out of its reserved space, the language quietly does something clever: it allocates a brand new, bigger block of memory somewhere else (usually double the size), copies every existing element over to the new block, and then throws away the old block. This copy operation is O(n), but it doesn't happen every single time you add an element — only occasionally, when the array is genuinely full. Averaged out over many additions, this makes \`push()\` "amortized O(1)" — meaning it's usually instant, with an occasional slightly-slower resize hidden underneath.
+
+**A concrete walkthrough**
+Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spare capacity, the array becomes \`[10, 20, 30, 40]\` instantly — 40 is just written into the next available memory slot. Now say you instead run \`arr.splice(1, 0, 15)\` to insert 15 at index 1. The computer has to: move 30 from index 2 to index 3, move 20 from index 1 to index 2, and finally write 15 into index 1. The array becomes \`[10, 15, 20, 30]\` — but notice it took three separate memory operations instead of one, purely because of where the insertion happened.
+
+**Common beginner mistakes to watch for**
+- Confusing "array" with "list" conceptually — in many high-level languages (JavaScript, Python), what's called an "array" or "list" is actually a *dynamic* array that automatically resizes for you, unlike a raw fixed-size array in C or Java.
+- Assuming insertion is always fast just because arrays are fast to read — read speed (O(1)) and insertion speed (O(1) at the end, O(n) elsewhere) are two completely different things.
+- Forgetting that array indices start at 0, not 1 — the first element is \`arr[0]\`, and the last element of an array with \`n\` items is \`arr[n-1]\`, not \`arr[n]\`.`,
     diagramSvg: `<svg viewBox="0 0 420 140" style="width:100%;max-width:420px">
       <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">CONTIGUOUS MEMORY</text>
       ${[10, 20, 30, 40].map((v, i) => `
@@ -77,6 +98,11 @@ const learnContent = {
       "Fixed size in many languages — resizing a full static array means allocating a new block and copying everything, O(n)",
       "Insertion or deletion in the middle requires shifting every subsequent element, O(n)",
       "Wastes memory if the array is over-allocated to leave room for growth",
+    ],
+    variants: [
+      { name: "Static Array", desc: "Fixed size determined at creation (e.g., C's int arr[10]). Fastest, but can't grow." },
+      { name: "Dynamic Array", desc: "Grows automatically by reallocating a larger block when full (JS arrays, Python lists, C++ std::vector, Java ArrayList)." },
+      { name: "Multidimensional Array", desc: "An array of arrays — used for matrices, grids, and image data (2D/3D arrays)." },
     ],
     demo: {
       type: "array",
@@ -167,6 +193,11 @@ const learnContent = {
       "Extra memory per node for the pointer(s), and worse cache locality than an array since nodes can live anywhere in memory",
       "Reversing, searching, or traversing backward (in a singly linked list) is more work than the array equivalent",
     ],
+    variants: [
+      { name: "Singly Linked List", desc: "Each node points only to the next node. Simple, memory-efficient, but can't be traversed backward." },
+      { name: "Doubly Linked List", desc: "Each node holds pointers to both the next AND previous node — enables backward traversal at the cost of extra memory per node." },
+      { name: "Circular Linked List", desc: "The last node points back to the first, forming a loop — useful for round-robin scheduling and cyclic buffers." },
+    ],
     demo: {
       type: "linked_list",
       title: "Traversing a linked list",
@@ -247,6 +278,11 @@ const learnContent = {
       "No access to elements other than the top without popping through everything above them",
       "Fixed-capacity array-backed stacks can overflow if not resized dynamically",
     ],
+    variants: [
+      { name: "Array-based Stack", desc: "Backed by a fixed or dynamic array. Simple and cache-friendly, but a fixed-size version can overflow." },
+      { name: "Linked-list-based Stack", desc: "Each push/pop creates or removes a node at the head. Naturally dynamic in size, no overflow risk." },
+      { name: "Min/Max Stack", desc: "An augmented stack that also tracks the minimum or maximum element seen so far in O(1), using a secondary auxiliary stack." },
+    ],
   },
 
   queues: {
@@ -318,6 +354,12 @@ const learnContent = {
     disadvantages: [
       "No random access to elements in the middle",
       "A naive array-based dequeue (using shift()) is O(n) — needs a circular buffer or front-pointer trick to stay O(1)",
+    ],
+    variants: [
+      { name: "Simple Queue", desc: "Standard FIFO — enqueue at rear, dequeue from front." },
+      { name: "Circular Queue", desc: "The rear wraps back to the front once space frees up, avoiding the wasted space of a naive array queue." },
+      { name: "Priority Queue", desc: "Elements are dequeued by priority rather than arrival order — typically implemented with a heap, giving O(log n) insert/remove." },
+      { name: "Deque (Double-Ended Queue)", desc: "Allows insertion and removal from both ends, generalizing both stacks and queues." },
     ],
   },
 
@@ -400,6 +442,13 @@ const learnContent = {
       "More complex to implement correctly than arrays or linked lists, especially deletion and rebalancing",
       "Extra memory overhead per node for left/right (and sometimes parent) pointers",
     ],
+    variants: [
+      { name: "Binary Search Tree (BST)", desc: "Left subtree values < node < right subtree values. O(log n) average, but can degrade to O(n) if unbalanced." },
+      { name: "AVL Tree", desc: "A self-balancing BST that rebalances after every insert/delete, guaranteeing O(log n) worst case." },
+      { name: "Red-Black Tree", desc: "Another self-balancing BST, used internally in Java's TreeMap and C++'s std::map — slightly less strict balancing than AVL for faster inserts." },
+      { name: "Heap", desc: "A complete binary tree where each parent is smaller (min-heap) or larger (max-heap) than its children — the basis of priority queues." },
+      { name: "Trie (Prefix Tree)", desc: "A tree specialized for storing strings, where each path from root represents a prefix — powers autocomplete and spell-check." },
+    ],
   },
 
   graphs: {
@@ -472,6 +521,320 @@ const learnContent = {
       "An adjacency matrix wastes O(V²) space on sparse graphs where most vertex pairs aren't connected",
       "Some algorithms (like all-pairs shortest path) can be computationally expensive on large graphs",
     ],
+    variants: [
+      { name: "Directed Graph (Digraph)", desc: "Edges have a direction — A→B doesn't imply B→A. Used for dependency graphs, web page links." },
+      { name: "Undirected Graph", desc: "Edges are bidirectional — if A connects to B, B connects to A. Used for social networks, road maps." },
+      { name: "Weighted Graph", desc: "Each edge carries a cost/weight — used in shortest-path problems like Dijkstra's algorithm." },
+      { name: "Cyclic vs Acyclic (DAG)", desc: "A cyclic graph contains loops; a Directed Acyclic Graph (DAG) has none — DAGs are used in task scheduling and topological sort." },
+    ],
+  },
+
+  strings: {
+    name: "Strings",
+    color: "#ec4899",
+    definition:
+      "A string is a sequence of characters, typically stored as an array of characters under the hood. Strings are technically not a separate primitive data structure in most languages — they're built on arrays — but they deserve dedicated study because of the unique pattern-matching and manipulation problems they generate, especially in text processing and interview settings.",
+    complexity: [
+      { op: "Access (by index)", time: "O(1)", note: "Same as array access" },
+      { op: "Traversal", time: "O(n)", note: "" },
+      { op: "Concatenation", time: "O(n)", note: "Creates a new string in most languages (immutable strings)" },
+      { op: "Search (substring)", time: "O(n·m) naive", note: "O(n+m) with KMP/Z-algorithm" },
+      { op: "Comparison", time: "O(n)", note: "" },
+    ],
+    space: "O(n)",
+    operations: [
+      { name: "Traverse & count frequency", complexity: "O(n)", code: `function charFrequency(s) {\n  const freq = {};\n  for (const ch of s) freq[ch] = (freq[ch] || 0) + 1;\n  return freq;\n}` },
+      { name: "Check palindrome", complexity: "O(n)", code: `function isPalindrome(s) {\n  let l = 0, r = s.length - 1;\n  while (l < r) {\n    if (s[l] !== s[r]) return false;\n    l++; r--;\n  }\n  return true;\n}` },
+      { name: "Reverse a string", complexity: "O(n)", code: `function reverse(s) {\n  return s.split("").reverse().join("");\n}` },
+      { name: "Naive substring search", complexity: "O(n·m)", code: `function contains(text, pattern) {\n  for (let i = 0; i <= text.length - pattern.length; i++) {\n    if (text.slice(i, i + pattern.length) === pattern) return true;\n  }\n  return false;\n}` },
+    ],
+    advantages: [
+      "Universally supported and easy to reason about — every language has rich built-in string methods",
+      "Naturally maps to real-world text-processing problems (search, parsing, validation)",
+    ],
+    disadvantages: [
+      "Immutable strings (JS, Python, Java) mean every modification creates a new string — repeated concatenation in a loop is O(n²) unless a mutable buffer is used",
+      "Naive pattern matching is slow (O(n·m)) — real search engines and text editors need KMP, Z-algorithm, or Rabin-Karp for large text",
+    ],
+    variants: [
+      { name: "Mutable String / StringBuilder", desc: "Java's StringBuilder, C++'s std::string — avoid the O(n²) cost of repeated concatenation." },
+      { name: "Rope", desc: "A tree-based string structure used by text editors for efficient insertion/deletion in huge documents." },
+      { name: "Suffix Array / Suffix Tree", desc: "Precomputed structures enabling very fast substring queries — used in bioinformatics and search engines." },
+    ],
+    useCases: [
+      "Text search and pattern matching (search engines, spell-checkers, DNA sequence matching)",
+      "Parsing and validating input (emails, URLs, JSON, compilers reading source code)",
+      "Data compression and encoding (Huffman coding operates on character frequency)",
+    ],
+    whenNot: "Avoid raw string concatenation in a loop for large text — use an array buffer or StringBuilder-equivalent and join once at the end to avoid O(n²) behavior.",
+  },
+
+  hashing: {
+    name: "Hashing",
+    color: "#8b5cf6",
+    definition:
+      "Hashing is a technique that maps data (keys) to fixed-size values (hash codes) via a hash function, allowing near-constant-time lookup, insertion, and deletion. It's the foundation behind hash tables, hash maps, and hash sets — arguably the single most useful tool for turning an O(n) search into an O(1) one.",
+    complexity: [
+      { op: "Insert", time: "O(1) average", note: "O(n) worst case with many collisions" },
+      { op: "Search", time: "O(1) average", note: "O(n) worst case" },
+      { op: "Delete", time: "O(1) average", note: "O(n) worst case" },
+    ],
+    space: "O(n)",
+    operations: [
+      { name: "Insert / lookup with a Map", complexity: "O(1) avg", code: `const map = new Map();\nmap.set("apple", 3);\nconsole.log(map.get("apple")); // 3` },
+      { name: "Frequency counting", complexity: "O(n)", code: `function frequency(arr) {\n  const map = new Map();\n  for (const x of arr) map.set(x, (map.get(x) || 0) + 1);\n  return map;\n}` },
+      { name: "Two Sum using a hash map", complexity: "O(n)", code: `function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n}` },
+    ],
+    advantages: [
+      "O(1) average-case lookup, insert, and delete — dramatically faster than linear search through an array",
+      "Extremely versatile — powers sets, maps, caches, and de-duplication in almost every real application",
+    ],
+    disadvantages: [
+      "Worst-case O(n) if many keys collide into the same bucket (rare with a good hash function, but possible)",
+      "No inherent ordering — iterating a hash map does not guarantee sorted or insertion order (though some languages now preserve insertion order)",
+      "Requires extra memory overhead compared to a plain array for the same data",
+    ],
+    variants: [
+      { name: "Separate Chaining", desc: "Each bucket holds a linked list of all keys that hash to it — simple, handles collisions gracefully." },
+      { name: "Open Addressing (Linear/Quadratic Probing)", desc: "On collision, probe for the next free slot in the array itself, rather than using a separate list." },
+      { name: "Double Hashing", desc: "Uses a second hash function to compute the probe sequence, spreading collisions more evenly than linear probing." },
+    ],
+    useCases: [
+      "Fast lookups — caches, dictionaries, symbol tables in compilers",
+      "Duplicate detection and counting problems (frequency maps, Two Sum, anagram grouping)",
+      "Database indexing for equality lookups",
+    ],
+    whenNot: "Avoid hashing when you need sorted order or range queries (e.g., 'give me all keys between X and Y') — a balanced BST or sorted structure fits those needs better.",
+  },
+
+  recursion: {
+    name: "Recursion",
+    color: "#0ea5e9",
+    definition:
+      "Recursion is a technique where a function calls itself to solve smaller instances of the same problem, until it reaches a base case that can be answered directly. Every recursive call is pushed onto the call stack, and results are combined as calls return — making recursion a natural implicit stack.",
+    complexity: [
+      { op: "Time (general)", time: "Depends on recursion tree", note: "Often T(n) = a·T(n/b) + f(n) — solved via the Master Theorem" },
+      { op: "Space", time: "O(depth)", note: "One stack frame per active call — risks stack overflow if too deep" },
+    ],
+    space: "O(depth of recursion)",
+    operations: [
+      { name: "Factorial (base case + recursive case)", complexity: "O(n)", code: `function factorial(n) {\n  if (n <= 1) return 1; // base case\n  return n * factorial(n - 1); // recursive case\n}` },
+      { name: "Fibonacci (naive, exponential)", complexity: "O(2^n)", code: `function fib(n) {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n}` },
+      { name: "Fibonacci with memoization", complexity: "O(n)", code: `function fibMemo(n, memo = {}) {\n  if (n <= 1) return n;\n  if (memo[n] !== undefined) return memo[n];\n  return memo[n] = fibMemo(n - 1, memo) + fibMemo(n - 2, memo);\n}` },
+    ],
+    advantages: [
+      "Naturally expresses divide-and-conquer and tree/graph traversal problems more cleanly than iterative code",
+      "Often shorter and easier to reason about for problems with a recursive mathematical definition",
+    ],
+    disadvantages: [
+      "Every call adds a stack frame — deep recursion risks a stack overflow that an equivalent loop wouldn't hit",
+      "Naive recursion can repeat the same subproblem many times (like plain Fibonacci) — needs memoization to avoid exponential blowup",
+      "Generally slower than an equivalent loop due to function-call overhead",
+    ],
+    variants: [
+      { name: "Direct Recursion", desc: "A function calls itself directly (the standard case, like factorial)." },
+      { name: "Indirect Recursion", desc: "Function A calls function B, which calls function A again." },
+      { name: "Tail Recursion", desc: "The recursive call is the very last operation — some languages optimize this into a loop automatically (JS engines generally do not)." },
+    ],
+    useCases: [
+      "Tree and graph traversal (DFS is naturally recursive)",
+      "Divide-and-conquer algorithms (merge sort, quick sort, binary search)",
+      "Backtracking problems (permutations, N-Queens, Sudoku)",
+    ],
+    whenNot: "Avoid recursion for simple linear iteration over large datasets where a loop achieves the same result without stack-depth risk or function-call overhead.",
+  },
+
+  backtracking: {
+    name: "Backtracking",
+    color: "#d946ef",
+    definition:
+      "Backtracking is a refinement of recursion used to solve constraint-satisfaction problems by incrementally building candidates, and abandoning ('backtracking' from) a candidate as soon as it's determined it cannot lead to a valid solution. It systematically explores a state-space tree using the pattern: choose → explore → un-choose.",
+    complexity: [
+      { op: "Time (general)", time: "O(b^d)", note: "b = branching factor, d = depth of state-space tree — often exponential, pruning reduces it in practice" },
+      { op: "Space", time: "O(d)", note: "Depth of the recursion stack" },
+    ],
+    space: "O(depth of the decision tree)",
+    operations: [
+      { name: "Generate all subsets", complexity: "O(2^n)", code: `function subsets(nums) {\n  const result = [];\n  function backtrack(start, path) {\n    result.push([...path]);\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);\n      backtrack(i + 1, path); // explore\n      path.pop(); // undo — the "backtrack" step\n    }\n  }\n  backtrack(0, []);\n  return result;\n}` },
+      { name: "Generate all permutations", complexity: "O(n!)", code: `function permute(nums, path = [], used = new Set(), result = []) {\n  if (path.length === nums.length) { result.push([...path]); return result; }\n  for (const n of nums) {\n    if (used.has(n)) continue;\n    used.add(n); path.push(n);\n    permute(nums, path, used, result);\n    used.delete(n); path.pop();\n  }\n  return result;\n}` },
+    ],
+    advantages: [
+      "Systematically explores every valid possibility without missing solutions, unlike a purely greedy approach",
+      "Pruning invalid branches early makes it far more efficient in practice than pure brute force",
+    ],
+    disadvantages: [
+      "Worst-case time is exponential — can be very slow on problems with weak pruning opportunities",
+      "Easy to get wrong without careful 'undo' logic — forgetting to backtrack a choice corrupts later branches",
+    ],
+    variants: [
+      { name: "Constraint Satisfaction", desc: "Backtracking with explicit validity checks at each step, like Sudoku or N-Queens." },
+      { name: "Branch and Bound", desc: "An optimization variant that also tracks a best-known solution, pruning branches that can't beat it." },
+    ],
+    useCases: [
+      "Combinatorial generation (subsets, permutations, combinations)",
+      "Constraint-satisfaction puzzles (N-Queens, Sudoku, graph coloring)",
+      "Pathfinding in mazes (Rat in a Maze)",
+    ],
+    whenNot: "Avoid backtracking when a greedy or dynamic-programming approach can solve the problem directly without needing to explore the full decision tree — backtracking is a last resort for genuinely combinatorial problems.",
+  },
+
+  bst: {
+    name: "Binary Search Tree (BST)",
+    color: "#16a34a",
+    definition:
+      "A Binary Search Tree is a binary tree where every node follows the BST property: all values in the left subtree are smaller than the node, and all values in the right subtree are larger. This ordering enables efficient search, insertion, and deletion, and an in-order traversal always yields values in sorted order.",
+    complexity: [
+      { op: "Search", time: "O(log n) avg", note: "O(n) worst case if the tree is unbalanced (skewed)" },
+      { op: "Insert", time: "O(log n) avg", note: "O(n) worst case" },
+      { op: "Delete", time: "O(log n) avg", note: "O(n) worst case" },
+      { op: "Find min/max", time: "O(log n) avg", note: "Leftmost/rightmost node" },
+    ],
+    space: "O(n)",
+    operations: [
+      { name: "Insert", complexity: "O(log n) avg", code: `function insert(root, val) {\n  if (!root) return { val, left: null, right: null };\n  if (val < root.val) root.left = insert(root.left, val);\n  else root.right = insert(root.right, val);\n  return root;\n}` },
+      { name: "Search", complexity: "O(log n) avg", code: `function search(root, val) {\n  if (!root || root.val === val) return root;\n  return val < root.val ? search(root.left, val) : search(root.right, val);\n}` },
+      { name: "Find minimum (leftmost node)", complexity: "O(log n) avg", code: `function findMin(root) {\n  while (root.left) root = root.left;\n  return root.val;\n}` },
+      { name: "Validate BST property", complexity: "O(n)", code: `function isValidBST(node, min = -Infinity, max = Infinity) {\n  if (!node) return true;\n  if (node.val <= min || node.val >= max) return false;\n  return isValidBST(node.left, min, node.val) && isValidBST(node.right, node.val, max);\n}` },
+    ],
+    advantages: [
+      "In-order traversal gives sorted output for free",
+      "Efficient O(log n) search, insert, and delete when reasonably balanced",
+      "Simpler to implement than self-balancing variants while still much faster than a linked list for search",
+    ],
+    disadvantages: [
+      "Degrades to O(n) — effectively a linked list — if elements are inserted in sorted order without rebalancing",
+      "No guaranteed balance, unlike AVL or Red-Black trees",
+    ],
+    variants: [
+      { name: "Plain BST", desc: "No self-balancing — simplest form, vulnerable to degeneration." },
+      { name: "AVL Tree", desc: "Self-balances after every insert/delete via rotations, guaranteeing O(log n) worst case." },
+      { name: "Red-Black Tree", desc: "A looser self-balancing scheme than AVL, used in Java's TreeMap and C++'s std::map for faster average inserts." },
+    ],
+    useCases: [
+      "Maintaining a sorted, dynamically-changing dataset (leaderboards, sorted dictionaries)",
+      "Range queries (find all values between X and Y)",
+      "Implementing ordered maps and sets in standard libraries",
+    ],
+    whenNot: "Avoid a plain BST when insertion order might already be sorted or near-sorted — use a self-balancing variant (AVL/Red-Black) to guarantee O(log n) regardless of insertion order.",
+  },
+
+  heap: {
+    name: "Heap / Priority Queue",
+    color: "#f97316",
+    definition:
+      "A heap is a complete binary tree that satisfies the heap property: in a min-heap, every parent is smaller than or equal to its children (the smallest element is always at the root); in a max-heap, every parent is larger. Because a heap is always complete, it's typically stored efficiently as a plain array rather than with explicit node pointers. Heaps are the standard way to implement a priority queue.",
+    complexity: [
+      { op: "Peek (min/max)", time: "O(1)", note: "Always at the root/array index 0" },
+      { op: "Insert", time: "O(log n)", note: "Bubble up after insertion" },
+      { op: "Extract min/max", time: "O(log n)", note: "Bubble down after removing the root" },
+      { op: "Build heap from array", time: "O(n)", note: "Faster than n inserts due to how heapify works bottom-up" },
+    ],
+    space: "O(n)",
+    operations: [
+      { name: "Parent/child index math (array-backed heap)", complexity: "O(1)", code: `const parent = (i) => Math.floor((i - 1) / 2);\nconst left = (i) => 2 * i + 1;\nconst right = (i) => 2 * i + 2;` },
+      { name: "Insert (bubble up)", complexity: "O(log n)", code: `function insert(heap, val) {\n  heap.push(val);\n  let i = heap.length - 1;\n  while (i > 0 && heap[parent(i)] > heap[i]) {\n    [heap[i], heap[parent(i)]] = [heap[parent(i)], heap[i]];\n    i = parent(i);\n  }\n}` },
+      { name: "Extract min (bubble down)", complexity: "O(log n)", code: `function extractMin(heap) {\n  const min = heap[0];\n  const last = heap.pop();\n  if (heap.length > 0) {\n    heap[0] = last;\n    let i = 0;\n    while (true) {\n      let smallest = i, l = left(i), r = right(i);\n      if (l < heap.length && heap[l] < heap[smallest]) smallest = l;\n      if (r < heap.length && heap[r] < heap[smallest]) smallest = r;\n      if (smallest === i) break;\n      [heap[i], heap[smallest]] = [heap[smallest], heap[i]];\n      i = smallest;\n    }\n  }\n  return min;\n}` },
+    ],
+    advantages: [
+      "O(1) access to the min/max element at any time — ideal for 'give me the smallest/largest' queries",
+      "O(log n) insert and extract are efficient even for large datasets",
+      "Powers heap sort, an in-place O(n log n) sorting algorithm",
+    ],
+    disadvantages: [
+      "No efficient search for an arbitrary element — finding a specific value is O(n)",
+      "Not fully sorted — only the root is guaranteed to be the min/max; the rest of the array has no strict order",
+    ],
+    variants: [
+      { name: "Min-Heap", desc: "Root is always the smallest element — used for 'find the K smallest' problems and Dijkstra's algorithm." },
+      { name: "Max-Heap", desc: "Root is always the largest element — used for 'find the K largest' problems." },
+      { name: "Binomial / Fibonacci Heap", desc: "More advanced heap variants with faster amortized decrease-key operations, used in some shortest-path implementations." },
+    ],
+    useCases: [
+      "Priority queues — task scheduling, Dijkstra's shortest path algorithm",
+      "Top-K problems (K largest/smallest elements, K closest points)",
+      "Median-finding in a data stream (using two heaps)",
+    ],
+    whenNot: "Avoid a heap when you need to search for arbitrary elements or need a fully sorted structure at all times — a balanced BST or sorted array fits those needs better.",
+  },
+
+  trie: {
+    name: "Trie (Prefix Tree)",
+    color: "#0891b2",
+    definition:
+      "A trie is a tree-based data structure specialized for storing and retrieving strings efficiently, especially by prefix. Each node represents a single character, and a path from the root to a node spells out a prefix. Nodes are marked to indicate the end of a complete word, allowing very fast prefix and whole-word lookups.",
+    complexity: [
+      { op: "Insert", time: "O(L)", note: "L = length of the word being inserted" },
+      { op: "Search (word)", time: "O(L)", note: "" },
+      { op: "Search (prefix)", time: "O(L)", note: "Same cost as searching a word" },
+    ],
+    space: "O(total characters across all inserted words)",
+    operations: [
+      { name: "Trie node structure", complexity: "—", code: `class TrieNode {\n  constructor() {\n    this.children = {};\n    this.isEndOfWord = false;\n  }\n}` },
+      { name: "Insert a word", complexity: "O(L)", code: `function insert(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.children[ch]) node.children[ch] = new TrieNode();\n    node = node.children[ch];\n  }\n  node.isEndOfWord = true;\n}` },
+      { name: "Search for a whole word", complexity: "O(L)", code: `function search(root, word) {\n  let node = root;\n  for (const ch of word) {\n    if (!node.children[ch]) return false;\n    node = node.children[ch];\n  }\n  return node.isEndOfWord;\n}` },
+      { name: "Check if any word starts with a prefix", complexity: "O(L)", code: `function startsWith(root, prefix) {\n  let node = root;\n  for (const ch of prefix) {\n    if (!node.children[ch]) return false;\n    node = node.children[ch];\n  }\n  return true;\n}` },
+    ],
+    advantages: [
+      "Prefix and whole-word lookups run in O(L), independent of how many words are stored — much faster than scanning a list of strings",
+      "Naturally supports autocomplete by walking down from a prefix's ending node",
+      "Shared prefixes are stored only once, saving space when many words share common beginnings",
+    ],
+    disadvantages: [
+      "Can use significantly more memory than a hash set for storing the same words, especially with sparse branching",
+      "Less commonly built into standard libraries — usually needs a custom implementation",
+    ],
+    variants: [
+      { name: "Standard Trie", desc: "One child pointer per possible character — simple, but can waste memory with sparse branching." },
+      { name: "Compressed Trie (Radix Tree)", desc: "Merges chains of single-child nodes into one edge labeled with a substring, saving memory." },
+      { name: "Binary Trie", desc: "Used for bitwise problems — stores numbers bit by bit to answer maximum-XOR-pair queries efficiently." },
+    ],
+    useCases: [
+      "Autocomplete and typeahead search suggestions",
+      "Spell checkers (checking if a word exists, suggesting corrections)",
+      "IP routing tables (longest prefix matching)",
+    ],
+    whenNot: "Avoid a trie when you only need simple existence checks for a fixed set of strings with no prefix requirements — a hash set is simpler and often more memory-efficient in that case.",
+  },
+
+  graph_algorithms: {
+    name: "Graph Algorithms",
+    color: "#2563eb",
+    definition:
+      "Beyond basic traversal (BFS/DFS), graphs support a rich family of algorithms for finding shortest paths, minimum connecting structures, and dependency orderings. These algorithms are essential for problems involving networks, maps, scheduling, and optimization — and are among the most frequently tested topics in technical interviews.",
+    complexity: [
+      { op: "Dijkstra (shortest path, non-negative weights)", time: "O((V+E) log V)", note: "Using a min-heap" },
+      { op: "Bellman-Ford (handles negative weights)", time: "O(V·E)", note: "Slower than Dijkstra but more general" },
+      { op: "Floyd-Warshall (all-pairs shortest path)", time: "O(V³)", note: "Good for dense graphs, small V" },
+      { op: "Kruskal's MST", time: "O(E log E)", note: "Sort edges + Union-Find" },
+      { op: "Topological Sort", time: "O(V + E)", note: "DFS-based or Kahn's algorithm (BFS-based)" },
+    ],
+    space: "O(V + E)",
+    operations: [
+      { name: "Dijkstra's shortest path (simplified)", complexity: "O((V+E) log V)", code: `function dijkstra(graph, start) {\n  const dist = { [start]: 0 };\n  const visited = new Set();\n  const pq = [[0, start]]; // [distance, node]\n  while (pq.length) {\n    pq.sort((a, b) => a[0] - b[0]);\n    const [d, node] = pq.shift();\n    if (visited.has(node)) continue;\n    visited.add(node);\n    for (const [neighbor, weight] of graph[node] || []) {\n      const nd = d + weight;\n      if (dist[neighbor] === undefined || nd < dist[neighbor]) {\n        dist[neighbor] = nd;\n        pq.push([nd, neighbor]);\n      }\n    }\n  }\n  return dist;\n}` },
+      { name: "Topological sort (Kahn's algorithm)", complexity: "O(V + E)", code: `function topoSort(graph, numNodes) {\n  const inDegree = new Array(numNodes).fill(0);\n  for (const node in graph) for (const n of graph[node]) inDegree[n]++;\n  const queue = [];\n  for (let i = 0; i < numNodes; i++) if (inDegree[i] === 0) queue.push(i);\n  const order = [];\n  while (queue.length) {\n    const node = queue.shift();\n    order.push(node);\n    for (const n of graph[node] || []) if (--inDegree[n] === 0) queue.push(n);\n  }\n  return order;\n}` },
+      { name: "Union-Find (Disjoint Set)", complexity: "~O(1) amortized", code: `class UnionFind {\n  constructor(n) { this.parent = Array.from({length: n}, (_, i) => i); }\n  find(x) { return this.parent[x] === x ? x : (this.parent[x] = this.find(this.parent[x])); }\n  union(a, b) { this.parent[this.find(a)] = this.find(b); }\n}` },
+    ],
+    advantages: [
+      "Covers real-world optimization problems directly — navigation, network routing, scheduling",
+      "Union-Find with path compression gives near-constant-time connectivity checks, extremely efficient for large graphs",
+    ],
+    disadvantages: [
+      "Many algorithms (Floyd-Warshall, Bellman-Ford) don't scale well to very large graphs",
+      "Choosing the wrong algorithm for the graph's properties (e.g., using Dijkstra with negative weights) silently gives wrong answers",
+    ],
+    variants: [
+      { name: "Single-Source Shortest Path", desc: "Dijkstra (non-negative weights) or Bellman-Ford (handles negative weights, detects negative cycles)." },
+      { name: "All-Pairs Shortest Path", desc: "Floyd-Warshall — computes shortest paths between every pair of nodes at once." },
+      { name: "Minimum Spanning Tree", desc: "Prim's or Kruskal's algorithm — connects all nodes with minimum total edge weight, no cycles." },
+      { name: "Strongly Connected Components", desc: "Kosaraju's or Tarjan's algorithm — finds groups of nodes all mutually reachable from each other." },
+    ],
+    useCases: [
+      "GPS navigation and shortest-route finding (Dijkstra, A*)",
+      "Network design and infrastructure planning (Minimum Spanning Tree)",
+      "Build systems and task scheduling with dependencies (Topological Sort)",
+      "Detecting cycles and connectivity in social networks (Union-Find)",
+    ],
+    whenNot: "Avoid heavyweight algorithms like Floyd-Warshall on very large sparse graphs — its O(V³) cost becomes impractical; use Dijkstra per source or a sparse-graph-optimized approach instead.",
   },
 };
 

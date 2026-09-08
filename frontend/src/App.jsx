@@ -79,26 +79,26 @@ const THEME = {
 // =========================================================================
 const GlobalStyles = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-size: 17px; }
     body {
       background: ${THEME.bg};
       color: ${THEME.dark};
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      line-height: 1.6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.65;
       overflow-x: hidden;
     }
-    h1, h2, h3, h4, h5, h6 { font-weight: 800; line-height: 1.1; }
+    h1, h2, h3, h4, h5, h6 { font-weight: 800; line-height: 1.15; }
     button {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       border: none; cursor: pointer; transition: all 0.3s ease; font-weight: 600;
     }
     button:hover { transform: translateY(-2px); }
     button:active { transform: translateY(0); }
     input, textarea, select {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       border: 1px solid ${THEME.border}; outline: none; transition: all 0.3s;
     }
     input:focus, textarea:focus, select:focus {
@@ -516,7 +516,7 @@ const HomePage = ({ setPage, onSelectTopic }) => {
                 <img
                   src="/src/assets/codeprism_1408x1008.png"
                   alt="Developer working at laptop"
-                  style={{ width: "150%", height: "auto", display: "block" }}
+                  style={{ width: "100%", height: "auto", display: "block" }}
                 />
               </div>
             </div>

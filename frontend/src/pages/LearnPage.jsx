@@ -1,4 +1,5 @@
 import React from "react";
+import ReactMarkdown from "react-markdown";
 import {
   BarChart2,
   Link2,
@@ -9,6 +10,14 @@ import {
   ArrowLeft,
   ArrowRight,
   PlayCircle,
+  Type,
+  Hash,
+  Repeat,
+  GitBranch,
+  ListTree,
+  TrendingUp,
+  Search,
+  Route,
 } from "lucide-react";
 import learnContent from "../lib/learnContent";
 
@@ -29,6 +38,14 @@ const TOPICS = [
   { key: "queues", Icon: ListOrdered, name: "Queues" },
   { key: "trees", Icon: TreePine, name: "Trees" },
   { key: "graphs", Icon: Share2, name: "Graphs" },
+  { key: "strings", Icon: Type, name: "Strings" },
+  { key: "hashing", Icon: Hash, name: "Hashing" },
+  { key: "recursion", Icon: Repeat, name: "Recursion" },
+  { key: "backtracking", Icon: GitBranch, name: "Backtracking" },
+  { key: "bst", Icon: ListTree, name: "Binary Search Tree" },
+  { key: "heap", Icon: TrendingUp, name: "Heap / Priority Queue" },
+  { key: "trie", Icon: Search, name: "Trie" },
+  { key: "graph_algorithms", Icon: Route, name: "Graph Algorithms" },
 ];
 
 export default function LearnPage({ topic, setPage, setLearnTopic }) {
@@ -113,7 +130,7 @@ function LearnGrid({ onSelectTopic }) {
 // DETAIL VIEW — full theory for one data structure
 // =========================================================================
 function TopicDetail({ topicKey, content, onBack, setPage }) {
-  const { name, color, definition, diagramSvg, complexity, space, operations, useCases, whenNot, advantages, disadvantages } = content;
+  const { name, color, beginnerExplanation, definition, diagramSvg, complexity, space, operations, useCases, whenNot, advantages, disadvantages, variants } = content;
 
   return (
     <div style={{ minHeight: "calc(100vh - 60px)", padding: "48px 24px", background: COLORS.bg }}>
@@ -133,6 +150,27 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
         <h1 style={{ fontSize: 32, fontWeight: 800, color: COLORS.dark, marginBottom: 16 }}>
           {name}
         </h1>
+
+        {beginnerExplanation && (
+          <div style={{
+            background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 14,
+            padding: 26, marginBottom: 28,
+          }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color, marginBottom: 14, letterSpacing: 0.5 }}>
+              BEGINNER-FRIENDLY DEEP DIVE
+            </div>
+            <div style={{ fontSize: 15, lineHeight: 1.85, color: COLORS.dark }}>
+              <ReactMarkdown
+                components={{
+                  p: (props) => <p style={{ margin: "0 0 16px" }} {...props} />,
+                  strong: (props) => <strong style={{ color, fontWeight: 700 }} {...props} />,
+                }}
+              >
+                {beginnerExplanation}
+              </ReactMarkdown>
+            </div>
+          </div>
+        )}
 
         <p style={{ fontSize: 15.5, lineHeight: 1.8, color: COLORS.dark, marginBottom: 32 }}>
           {definition}
@@ -225,6 +263,20 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
                   </ul>
                 </div>
               )}
+            </div>
+          </Section>
+        )}
+
+        {/* Types & Variants */}
+        {variants && (
+          <Section title="Types & Variants">
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {variants.map((v, i) => (
+                <div key={i} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: 14 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color, marginBottom: 4 }}>{v.name}</div>
+                  <div style={{ fontSize: 13.5, color: COLORS.dark, lineHeight: 1.6 }}>{v.desc}</div>
+                </div>
+              ))}
             </div>
           </Section>
         )}
