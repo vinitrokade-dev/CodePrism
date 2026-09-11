@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { BarChart2, Link2, Layers, ListOrdered, TreePine, Share2 } from "lucide-react";
 import apiFetch from "../lib/api";
 
-const COLORS = { primary: "#6366f1", bg: "#f9fafb", border: "#e5e7eb", dark: "#1f2937", gray: "#6b7280" };
+const COLORS = { primary: "var(--c-primary)", bg: "var(--c-bg)", border: "var(--c-border)", dark: "var(--c-dark)", gray: "var(--c-gray)" };
 
 function detectLanguage(code) {
   const c = code.toLowerCase();
@@ -57,25 +57,25 @@ export default function VisualizePage() {
   };
 
   return (
-    <div style={{ padding: "0 24px 48px", maxWidth: 960, margin: "0 auto" }}>
+    <div style={{ padding: "0 24px 48px", maxWidth: 1200, margin: "0 auto" }}>
 
       <div style={{ display: "flex", alignItems: "center", gap: 40, flexWrap: "wrap", padding: "48px 0 40px" }}>
         <div style={{ flex: 1, minWidth: 280 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", background: "#eef2ff", borderRadius: 20, marginBottom: 16 }}>
-            <span style={{ color: COLORS.primary, fontSize: 12, fontWeight: 700 }}>See your code come alive</span>
+            <span style={{ color: COLORS.primary, fontSize: 16.5, fontWeight: 700 }}>See your code come alive</span>
           </div>
-          <h1 style={{ fontSize: 34, fontWeight: 800, color: COLORS.dark, marginBottom: 10, lineHeight: 1.15 }}>
+          <h1 style={{ fontSize: 37, fontWeight: 800, color: COLORS.dark, marginBottom: 10, lineHeight: 1.15 }}>
             Visualize any algorithm, step by step
           </h1>
-          <p style={{ color: COLORS.gray, fontSize: 15, lineHeight: 1.7 }}>
+          <p style={{ color: COLORS.gray, fontSize: 16.5, lineHeight: 1.7 }}>
             Paste in arrays, linked lists, stacks, queues, trees, or graphs — the language is detected
             automatically, and the AI breaks it down into an animated, step-through diagram.
           </p>
         </div>
 
         <div style={{ flex: 1, minWidth: 260, display: "flex", justifyContent: "center" }}>
-          <div style={{ background: "#fff", border: `1px solid ${COLORS.border}`, borderRadius: 16, padding: 28, boxShadow: "0 10px 30px rgba(0,0,0,0.06)", width: "100%", maxWidth: 320 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.gray, marginBottom: 16, letterSpacing: 0.5 }}>
+          <div style={{ background: "var(--c-white)", border: `1px solid ${COLORS.border}`, borderRadius: 16, padding: 28, boxShadow: "0 10px 30px rgba(0,0,0,0.06)", width: "100%", maxWidth: 320 }}>
+            <div style={{ fontSize: 17, fontWeight: 700, color: COLORS.gray, marginBottom: 16, letterSpacing: 0.5 }}>
               STRUCTURES SUPPORTED
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
@@ -91,7 +91,7 @@ export default function VisualizePage() {
                   <div style={{ width: 44, height: 44, borderRadius: 10, background: `${color}15`, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 6px" }}>
                     <Icon size={20} color={color} strokeWidth={1.75} />
                   </div>
-                  <div style={{ fontSize: 10.5, color: COLORS.gray, fontWeight: 600 }}>{label}</div>
+                  <div style={{ fontSize: 12, color: COLORS.gray, fontWeight: 600 }}>{label}</div>
                 </div>
               ))}
             </div>
@@ -99,15 +99,15 @@ export default function VisualizePage() {
         </div>
       </div>
 
-      <h1 style={{ fontSize: 30, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>Code Visualizer</h1>
+      <h1 style={{ fontSize: 33, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>Code Visualizer</h1>
       <p style={{ color: COLORS.gray, marginBottom: 28 }}>Paste code, see it execute step by step.</p>
 
-      <div style={{ background: "#fff", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 20 }}>
+      <div style={{ background: "var(--c-white)", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 20 }}>
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
           <button
             onClick={handleVisualize}
             disabled={loading}
-            style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: COLORS.primary, color: "#fff", fontWeight: 700, cursor: loading ? "wait" : "pointer" }}
+            style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: COLORS.primary, color: "var(--c-white)", fontWeight: 700, cursor: loading ? "wait" : "pointer" }}
           >
             {loading ? "Analyzing…" : "Visualize"}
           </button>
@@ -116,7 +116,7 @@ export default function VisualizePage() {
         <textarea
           rows={10}
           spellCheck={false}
-          style={{ width: "100%", fontFamily: "'Fira Code', monospace", fontSize: 13.5, lineHeight: 1.6, padding: 14, borderRadius: 10, border: `1px solid ${COLORS.border}`, background: "#0f172a", color: "#e2e8f0", resize: "vertical" }}
+          style={{ width: "100%", fontFamily: "'Fira Code', monospace", fontSize: 16.5, lineHeight: 1.6, padding: 14, borderRadius: 10, border: `1px solid ${COLORS.border}`, background: "#0f172a", color: "#e2e8f0", resize: "vertical" }}
           placeholder="Paste your code here — language is detected automatically..."
           value={code}
           onChange={(e) => setCode(e.target.value)}
@@ -130,13 +130,13 @@ export default function VisualizePage() {
       )}
 
       {result && (
-        <div style={{ marginTop: 28, background: "#fff", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 24 }}>
+        <div style={{ marginTop: 28, background: "var(--c-white)", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 16 }}>
             <div>
-              <h3 style={{ fontSize: 19, fontWeight: 800, color: COLORS.dark }}>{result.title}</h3>
+              <h3 style={{ fontSize: 21, fontWeight: 800, color: COLORS.dark }}>{result.title}</h3>
               <p style={{ color: COLORS.gray, fontSize: 13.5 }}>{result.description}</p>
             </div>
-            <span style={{ fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "#eef2ff", color: COLORS.primary, textTransform: "uppercase" }}>
+            <span style={{ fontSize: 17, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "#eef2ff", color: COLORS.primary, textTransform: "uppercase" }}>
               {result.type}
             </span>
           </div>
@@ -149,21 +149,21 @@ export default function VisualizePage() {
 
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 16 }}>
                 <button onClick={() => { setPlaying(false); setStepIdx((i) => Math.max(0, i - 1)); }} disabled={stepIdx === 0} style={navBtn}>◀ Prev</button>
-                <button onClick={() => setPlaying((p) => !p)} disabled={stepIdx === steps.length - 1} style={{ ...navBtn, background: COLORS.primary, color: "#fff" }}>
+                <button onClick={() => setPlaying((p) => !p)} disabled={stepIdx === steps.length - 1} style={{ ...navBtn, background: COLORS.primary, color: "var(--c-white)" }}>
                   {playing ? "Pause" : "▶ Auto-play"}
                 </button>
                 <button onClick={() => { setPlaying(false); setStepIdx((i) => Math.min(steps.length - 1, i + 1)); }} disabled={stepIdx === steps.length - 1} style={navBtn}>Next ▶</button>
-                <span style={{ marginLeft: "auto", fontSize: 13, color: COLORS.gray, fontWeight: 600 }}>
+                <span style={{ marginLeft: "auto", fontSize: 17.5, color: COLORS.gray, fontWeight: 600 }}>
                   Step {stepIdx + 1} of {steps.length}
                 </span>
               </div>
 
-              <p style={{ marginTop: 14, fontSize: 14.5, color: COLORS.dark }}>{step?.description}</p>
+              <p style={{ marginTop: 14, fontSize: 17.5, color: COLORS.dark }}>{step?.description}</p>
 
               {step?.variables && Object.keys(step.variables).length > 0 && (
                 <div style={{ marginTop: 12, display: "flex", gap: 10, flexWrap: "wrap" }}>
                   {Object.entries(step.variables).map(([k, v]) => (
-                    <div key={k} style={{ background: "#f3f4f6", borderRadius: 8, padding: "6px 12px", fontSize: 12.5 }}>
+                    <div key={k} style={{ background: "var(--c-light-gray)", borderRadius: 8, padding: "6px 12px", fontSize: 12.5 }}>
                       <span style={{ color: COLORS.gray, fontWeight: 600 }}>{k}:</span>{" "}
                       <span style={{ color: COLORS.dark, fontWeight: 700 }}>{JSON.stringify(v)}</span>
                     </div>
@@ -177,7 +177,7 @@ export default function VisualizePage() {
 
           {result.executionOutput?.length > 0 && (
             <div style={{ marginTop: 20 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.gray, marginBottom: 6 }}>CONSOLE OUTPUT</div>
+              <div style={{ fontSize: 16.5, fontWeight: 700, color: COLORS.gray, marginBottom: 6 }}>CONSOLE OUTPUT</div>
               <pre style={{ background: "#0f172a", color: "#a5f3fc", padding: 14, borderRadius: 10, fontSize: 13 }}>
                 {result.executionOutput.join("\n")}
               </pre>
@@ -191,7 +191,7 @@ export default function VisualizePage() {
 
 const navBtn = {
   padding: "7px 16px", borderRadius: 8, border: `1px solid ${COLORS.border}`,
-  background: "#fff", fontWeight: 600, fontSize: 13, cursor: "pointer",
+  background: "var(--c-white)", fontWeight: 600, fontSize: 17.5, cursor: "pointer",
 };
 
 const ARRAY_TYPE_ALIASES = [
@@ -253,10 +253,10 @@ function StepVisual({ type, data, step }) {
             <div style={{ height: 28, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end" }}>
               {pointerMap[i] && (
                 <>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.primary, marginBottom: 1 }}>
+                  <span style={{ fontSize: 17, fontWeight: 700, color: COLORS.primary, marginBottom: 1 }}>
                     {pointerMap[i].join(", ")}
                   </span>
-                  <span style={{ fontSize: 16, color: COLORS.primary, lineHeight: 1 }}>▼</span>
+                  <span style={{ fontSize: 17.5, color: COLORS.primary, lineHeight: 1 }}>▼</span>
                 </>
               )}
             </div>
@@ -264,13 +264,13 @@ function StepVisual({ type, data, step }) {
             <div style={{
               width: 48, height: 48, display: "flex", alignItems: "center", justifyContent: "center",
               background: step.highlightIndices?.includes(i) ? COLORS.primary : "#e5e7eb",
-              color: step.highlightIndices?.includes(i) ? "#fff" : COLORS.dark,
-              borderRadius: 8, fontWeight: 700, fontSize: 15, transition: "all 0.25s",
+              color: step.highlightIndices?.includes(i) ? "var(--c-white)" : COLORS.dark,
+              borderRadius: 8, fontWeight: 700, fontSize: 16.5, transition: "all 0.25s",
             }}>
               {val}
             </div>
 
-            <div style={{ fontSize: 10.5, color: COLORS.gray, marginTop: 3 }}>{isSetLike ? "" : i}</div>
+            <div style={{ fontSize: 12, color: COLORS.gray, marginTop: 3 }}>{isSetLike ? "" : i}</div>
           </div>
         ))}
       </div>
@@ -282,7 +282,7 @@ function StepVisual({ type, data, step }) {
     return (
       <div style={{ display: "flex", flexDirection: "column-reverse", gap: 6, width: 120 }}>
         {stack.map((val, i) => (
-          <div key={i} style={{ padding: 10, background: "#818cf8", color: "#fff", borderRadius: 6, textAlign: "center", fontWeight: 700 }}>
+          <div key={i} style={{ padding: 10, background: "#818cf8", color: "var(--c-white)", borderRadius: 6, textAlign: "center", fontWeight: 700 }}>
             {val}
           </div>
         ))}
@@ -296,7 +296,7 @@ function StepVisual({ type, data, step }) {
     return (
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {queue.map((val, i) => (
-          <div key={i} style={{ padding: 10, background: "#f59e0b", color: "#fff", borderRadius: 6, fontWeight: 700 }}>
+          <div key={i} style={{ padding: 10, background: "#f59e0b", color: "var(--c-white)", borderRadius: 6, fontWeight: 700 }}>
             {val}
           </div>
         ))}
@@ -323,7 +323,7 @@ function StepVisual({ type, data, step }) {
         {nodes.map((n) => (
           <g key={n.id}>
             <circle cx={n.x} cy={n.y} r={20} fill={visited.includes(n.id) ? COLORS.primary : "#e5e7eb"} />
-            <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill={visited.includes(n.id) ? "#fff" : COLORS.dark}>
+            <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill={visited.includes(n.id) ? "var(--c-white)" : COLORS.dark}>
               {n.label}
             </text>
           </g>
@@ -345,7 +345,7 @@ function StepVisual({ type, data, step }) {
         {nodes.map((n) => (
           <g key={n.id}>
             <circle cx={n.x} cy={n.y} r={20} fill={step.highlightId === n.id ? COLORS.primary : "#e5e7eb"} />
-            <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill={step.highlightId === n.id ? "#fff" : COLORS.dark}>
+            <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill={step.highlightId === n.id ? "var(--c-white)" : COLORS.dark}>
               {n.value}
             </text>
           </g>
@@ -362,14 +362,14 @@ function StepVisual({ type, data, step }) {
           <React.Fragment key={n.id}>
             <div style={{ textAlign: "center" }}>
               {step.highlightId === n.id && (
-                <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.primary, marginBottom: 4 }}>
+                <div style={{ fontSize: 17, fontWeight: 700, color: COLORS.primary, marginBottom: 4 }}>
                   {step.pointerLabel || "cur"}
                 </div>
               )}
               <div style={{
                 padding: "10px 16px", borderRadius: 8, fontWeight: 700,
                 background: step.highlightId === n.id ? COLORS.primary : "#e5e7eb",
-                color: step.highlightId === n.id ? "#fff" : COLORS.dark,
+                color: step.highlightId === n.id ? "var(--c-white)" : COLORS.dark,
               }}>
                 {n.value}
               </div>
@@ -383,10 +383,10 @@ function StepVisual({ type, data, step }) {
 
   return (
     <div style={{ textAlign: "center", maxWidth: 420 }}>
-      <div style={{ fontSize: 13, color: COLORS.gray, marginBottom: 8 }}>
+      <div style={{ fontSize: 17.5, color: COLORS.gray, marginBottom: 8 }}>
         Diagram view isn't available for this pattern yet — following the execution flow instead:
       </div>
-      <div style={{ fontSize: 15, fontWeight: 600, color: COLORS.dark }}>{step.description}</div>
+      <div style={{ fontSize: 16.5, fontWeight: 600, color: COLORS.dark }}>{step.description}</div>
     </div>
   );
 }

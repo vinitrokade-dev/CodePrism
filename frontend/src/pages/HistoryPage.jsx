@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import apiFetch from "../lib/api";
 
-const COLORS = { primary: "#6366f1", bg: "#f9fafb", border: "#e5e7eb", dark: "#1f2937", gray: "#6b7280", red: "#ef4444" };
+const COLORS = { primary: "var(--c-primary)", bg: "var(--c-bg)", border: "var(--c-border)", dark: "var(--c-dark)", gray: "var(--c-gray)", red: "#ef4444" };
 
 export default function HistoryPage() {
   const [reviews, setReviews] = useState([]);
@@ -54,8 +54,8 @@ export default function HistoryPage() {
   };
 
   return (
-    <div style={{ padding: "48px 24px", maxWidth: 820, margin: "0 auto" }}>
-      <h1 style={{ fontSize: 32, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>Review History</h1>
+    <div style={{ padding: "48px 24px", maxWidth: 1100, margin: "0 auto" }}>
+      <h1 style={{ fontSize: 35, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>Review History</h1>
       <p style={{ color: COLORS.gray, marginBottom: 28 }}>
         {pagination.total > 0
           ? `${pagination.total} code review${pagination.total === 1 ? "" : "s"} saved`
@@ -72,7 +72,7 @@ export default function HistoryPage() {
         <div style={{ color: COLORS.gray, padding: "40px 0", textAlign: "center" }}>Loading…</div>
       ) : reviews.length === 0 ? (
         <div style={{
-          background: "#fff", border: `1px solid ${COLORS.border}`, borderRadius: 14,
+          background: "var(--c-white)", border: `1px solid ${COLORS.border}`, borderRadius: 14,
           padding: "60px 24px", textAlign: "center", color: COLORS.gray,
         }}>
           No reviews yet. Head to <strong>AI Review</strong> to get started.
@@ -87,7 +87,7 @@ export default function HistoryPage() {
               <div
                 key={review._id}
                 style={{
-                  background: "#fff",
+                  background: "var(--c-white)",
                   border: `1px solid ${COLORS.border}`,
                   borderRadius: 12,
                   overflow: "hidden",
@@ -107,18 +107,18 @@ export default function HistoryPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
                       <span style={{
-                        fontSize: 11, fontWeight: 700, padding: "3px 9px", borderRadius: 999,
+                        fontSize: 17, fontWeight: 700, padding: "3px 9px", borderRadius: 999,
                         background: "#eef2ff", color: COLORS.primary, textTransform: "uppercase",
                       }}>
                         {review.language || "txt"}
                       </span>
-                      <span style={{ fontSize: 12.5, color: COLORS.gray }}>
+                      <span style={{ fontSize: 17, color: COLORS.gray }}>
                         {formatDate(review.createdAt)}
                       </span>
                     </div>
                     <div style={{
                       fontFamily: "'Fira Code', monospace",
-                      fontSize: 13,
+                      fontSize: 17.5,
                       color: COLORS.dark,
                       whiteSpace: "nowrap",
                       overflow: "hidden",
@@ -136,16 +136,16 @@ export default function HistoryPage() {
                         padding: "6px 12px",
                         borderRadius: 6,
                         border: `1px solid ${COLORS.border}`,
-                        background: "#fff",
+                        background: "var(--c-white)",
                         color: COLORS.red,
-                        fontSize: 12.5,
+                        fontSize: 17,
                         fontWeight: 600,
                         cursor: deletingId === review._id ? "wait" : "pointer",
                       }}
                     >
                       {deletingId === review._id ? "Deleting…" : "Delete"}
                     </button>
-                    <span style={{ color: COLORS.gray, fontSize: 14, transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>
+                    <span style={{ color: COLORS.gray, fontSize: 17, transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>
                       ▼
                     </span>
                   </div>
@@ -154,12 +154,12 @@ export default function HistoryPage() {
                 {isOpen && (
                   <div style={{ borderTop: `1px solid ${COLORS.border}`, padding: "20px" }}>
                     <div style={{ marginBottom: 16 }}>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.gray, marginBottom: 6, textTransform: "uppercase" }}>
+                      <div style={{ fontSize: 17, fontWeight: 700, color: COLORS.gray, marginBottom: 6, textTransform: "uppercase" }}>
                         Submitted code / prompt
                       </div>
                       <pre style={{
                         background: "#0f172a", color: "#e2e8f0", padding: 14, borderRadius: 10,
-                        fontFamily: "'Fira Code', monospace", fontSize: 13, overflowX: "auto", margin: 0,
+                        fontFamily: "'Fira Code', monospace", fontSize: 17.5, overflowX: "auto", margin: 0,
                         whiteSpace: "pre-wrap", wordBreak: "break-word",
                       }}>
                         {review.code}
@@ -167,21 +167,21 @@ export default function HistoryPage() {
                     </div>
 
                     <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.gray, marginBottom: 6, textTransform: "uppercase" }}>
+                      <div style={{ fontSize: 17, fontWeight: 700, color: COLORS.gray, marginBottom: 6, textTransform: "uppercase" }}>
                         AI Review
                       </div>
-                      <div style={{ fontSize: 14.5, lineHeight: 1.7, color: COLORS.dark, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                      <div style={{ fontSize: 17.5, lineHeight: 1.7, color: COLORS.dark, fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                         <ReactMarkdown
                           remarkPlugins={[remarkGfm]}
                           components={{
                             code: ({ className, children, ...props }) => {
                               const isBlock = /language-/.test(className || "") || String(children).includes("\n");
                               return isBlock ? (
-                                <pre style={{ background: "#0f172a", color: "#e2e8f0", padding: 14, borderRadius: 10, fontFamily: "'Fira Code', monospace", fontSize: 13, overflowX: "auto", margin: "12px 0" }}>
+                                <pre style={{ background: "#0f172a", color: "#e2e8f0", padding: 14, borderRadius: 10, fontFamily: "'Fira Code', monospace", fontSize: 17.5, overflowX: "auto", margin: "12px 0" }}>
                                   <code className={className} {...props}>{children}</code>
                                 </pre>
                               ) : (
-                                <code style={{ background: "#f1f5f9", color: "#c026d3", padding: "2px 6px", borderRadius: 5, fontFamily: "'Fira Code', monospace", fontSize: "0.9em" }} {...props}>
+                                <code style={{ background: "var(--c-light-gray)", color: "#c026d3", padding: "2px 6px", borderRadius: 5, fontFamily: "'Fira Code', monospace", fontSize: "0.9em" }} {...props}>
                                   {children}
                                 </code>
                               );
@@ -209,7 +209,7 @@ export default function HistoryPage() {
           >
             ◀ Prev
           </button>
-          <span style={{ fontSize: 13.5, color: COLORS.gray, fontWeight: 600 }}>
+          <span style={{ fontSize: 16.5, color: COLORS.gray, fontWeight: 600 }}>
             Page {pagination.page} of {pagination.totalPages}
           </span>
           <button
@@ -229,9 +229,9 @@ const pageBtn = (disabled) => ({
   padding: "8px 18px",
   borderRadius: 8,
   border: `1px solid ${COLORS.border}`,
-  background: disabled ? "#f3f4f6" : "#fff",
+  background: disabled ? "var(--c-light-gray)" : "var(--c-white)",
   color: disabled ? COLORS.gray : COLORS.dark,
   fontWeight: 600,
-  fontSize: 13,
+  fontSize: 17.5,
   cursor: disabled ? "not-allowed" : "pointer",
 });

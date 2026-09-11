@@ -22,13 +22,13 @@ import {
 import learnContent from "../lib/learnContent";
 
 const COLORS = {
-  primary: "#6366f1",
-  bg: "#f9fafb",
-  white: "#ffffff",
-  border: "#e5e7eb",
-  dark: "#1f2937",
-  gray: "#6b7280",
-  lightGray: "#f3f4f6",
+  primary: "var(--c-primary)",
+  bg: "var(--c-bg)",
+  white: "var(--c-white)",
+  border: "var(--c-border)",
+  dark: "var(--c-dark)",
+  gray: "var(--c-gray)",
+  lightGray: "var(--c-light-gray)",
 };
 
 const TOPICS = [
@@ -78,8 +78,8 @@ function LearnGrid({ onSelectTopic }) {
   return (
     <div style={{ minHeight: "calc(100vh - 60px)", padding: "56px 24px", background: COLORS.bg }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <h1 style={{ fontSize: 34, fontWeight: 800, color: COLORS.dark, marginBottom: 8 }}>Learn</h1>
-        <p style={{ color: COLORS.gray, fontSize: 15, marginBottom: 36 }}>
+        <h1 style={{ fontSize: 37, fontWeight: 800, color: COLORS.dark, marginBottom: 8 }}>Learn</h1>
+        <p style={{ color: COLORS.gray, fontSize: 16.5, marginBottom: 36 }}>
           Pick a data structure to see its definition, complexity, operations with code, and real-world use cases.
         </p>
 
@@ -111,10 +111,10 @@ function LearnGrid({ onSelectTopic }) {
                 <h3 style={{ fontSize: 17, fontWeight: 800, color: COLORS.dark, margin: "14px 0 8px" }}>
                   {name}
                 </h3>
-                <p style={{ fontSize: 13.5, color: COLORS.gray, lineHeight: 1.6, marginBottom: 14 }}>
+                <p style={{ fontSize: 16.5, color: COLORS.gray, lineHeight: 1.6, marginBottom: 14 }}>
                   {c.definition.slice(0, 90)}…
                 </p>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, color: c.color, fontSize: 13, fontWeight: 700 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, color: c.color, fontSize: 17.5, fontWeight: 700 }}>
                   Learn more <ArrowRight size={14} />
                 </div>
               </div>
@@ -134,20 +134,20 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
 
   return (
     <div style={{ minHeight: "calc(100vh - 60px)", padding: "48px 24px", background: COLORS.bg }}>
-      <div style={{ maxWidth: 820, margin: "0 auto" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
 
         <button
           onClick={onBack}
           style={{
             display: "inline-flex", alignItems: "center", gap: 6,
-            background: "transparent", color: COLORS.gray, fontSize: 13.5,
+            background: "transparent", color: COLORS.gray, fontSize: 16.5,
             fontWeight: 600, marginBottom: 20, padding: 0,
           }}
         >
           <ArrowLeft size={15} /> All topics
         </button>
 
-        <h1 style={{ fontSize: 32, fontWeight: 800, color: COLORS.dark, marginBottom: 16 }}>
+        <h1 style={{ fontSize: 35, fontWeight: 800, color: COLORS.dark, marginBottom: 16 }}>
           {name}
         </h1>
 
@@ -156,10 +156,10 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
             background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 14,
             padding: 26, marginBottom: 28,
           }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color, marginBottom: 14, letterSpacing: 0.5 }}>
+            <div style={{ fontSize: 16.5, fontWeight: 700, color, marginBottom: 14, letterSpacing: 0.5 }}>
               BEGINNER-FRIENDLY DEEP DIVE
             </div>
-            <div style={{ fontSize: 15, lineHeight: 1.85, color: COLORS.dark }}>
+            <div style={{ fontSize: 16.5, lineHeight: 1.85, color: COLORS.dark }}>
               <ReactMarkdown
                 components={{
                   p: (props) => <p style={{ margin: "0 0 16px" }} {...props} />,
@@ -172,13 +172,13 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
           </div>
         )}
 
-        <p style={{ fontSize: 15.5, lineHeight: 1.8, color: COLORS.dark, marginBottom: 32 }}>
+        <p style={{ fontSize: 17, lineHeight: 1.8, color: COLORS.dark, marginBottom: 32 }}>
           {definition}
         </p>
 
         {diagramSvg && (
           <div style={{
-            background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 14,
+            background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 14,
             padding: 24, marginBottom: 32, display: "flex", justifyContent: "center",
           }}>
             <div dangerouslySetInnerHTML={{ __html: diagramSvg }} />
@@ -209,7 +209,7 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
               </tbody>
             </table>
           </div>
-          <p style={{ fontSize: 13, color: COLORS.gray, marginTop: 10 }}>
+          <p style={{ fontSize: 17.5, color: COLORS.gray, marginTop: 10 }}>
             <strong style={{ color: COLORS.dark }}>Space complexity:</strong> {space}
           </p>
         </Section>
@@ -220,9 +220,9 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
             {operations.map((op, i) => (
               <div key={i} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: 18 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
-                  <span style={{ fontSize: 14.5, fontWeight: 700, color: COLORS.dark }}>{op.name}</span>
+                  <span style={{ fontSize: 17.5, fontWeight: 700, color: COLORS.dark }}>{op.name}</span>
                   <span style={{
-                    fontSize: 11.5, fontWeight: 700, padding: "3px 10px", borderRadius: 999,
+                    fontSize: 17.5, fontWeight: 700, padding: "3px 10px", borderRadius: 999,
                     background: `${color}18`, color,
                   }}>
                     {op.complexity}
@@ -230,7 +230,7 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
                 </div>
                 <pre style={{
                   background: "#0f172a", color: "#e2e8f0", padding: 14, borderRadius: 10,
-                  fontFamily: "'Fira Code', monospace", fontSize: 13, overflowX: "auto", margin: 0,
+                  fontFamily: "'Fira Code', monospace", fontSize: 17.5, overflowX: "auto", margin: 0,
                 }}>
                   {op.code}
                 </pre>
@@ -245,20 +245,20 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               {advantages && (
                 <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#15803d", marginBottom: 10 }}>ADVANTAGES</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: "#15803d", marginBottom: 10 }}>ADVANTAGES</div>
                   <ul style={{ paddingLeft: 18, margin: 0 }}>
                     {advantages.map((a, i) => (
-                      <li key={i} style={{ fontSize: 13.5, lineHeight: 1.7, color: COLORS.dark, marginBottom: 6 }}>{a}</li>
+                      <li key={i} style={{ fontSize: 16.5, lineHeight: 1.7, color: COLORS.dark, marginBottom: 6 }}>{a}</li>
                     ))}
                   </ul>
                 </div>
               )}
               {disadvantages && (
                 <div style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: "#b91c1c", marginBottom: 10 }}>DISADVANTAGES</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: "#b91c1c", marginBottom: 10 }}>DISADVANTAGES</div>
                   <ul style={{ paddingLeft: 18, margin: 0 }}>
                     {disadvantages.map((d, i) => (
-                      <li key={i} style={{ fontSize: 13.5, lineHeight: 1.7, color: COLORS.dark, marginBottom: 6 }}>{d}</li>
+                      <li key={i} style={{ fontSize: 16.5, lineHeight: 1.7, color: COLORS.dark, marginBottom: 6 }}>{d}</li>
                     ))}
                   </ul>
                 </div>
@@ -273,8 +273,8 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {variants.map((v, i) => (
                 <div key={i} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: 14 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color, marginBottom: 4 }}>{v.name}</div>
-                  <div style={{ fontSize: 13.5, color: COLORS.dark, lineHeight: 1.6 }}>{v.desc}</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color, marginBottom: 4 }}>{v.name}</div>
+                  <div style={{ fontSize: 16.5, color: COLORS.dark, lineHeight: 1.6 }}>{v.desc}</div>
                 </div>
               ))}
             </div>
@@ -285,7 +285,7 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
         <Section title="Real-World Use Cases">
           <ul style={{ paddingLeft: 20, margin: 0 }}>
             {useCases.map((uc, i) => (
-              <li key={i} style={{ fontSize: 14.5, lineHeight: 1.8, color: COLORS.dark, marginBottom: 8 }}>
+              <li key={i} style={{ fontSize: 17.5, lineHeight: 1.8, color: COLORS.dark, marginBottom: 8 }}>
                 {uc}
               </li>
             ))}
@@ -296,7 +296,7 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
         <Section title="When Not To Use">
           <div style={{
             background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 10,
-            padding: 16, fontSize: 14, lineHeight: 1.7, color: "#92400e",
+            padding: 16, fontSize: 17, lineHeight: 1.7, color: "#92400e",
           }}>
             {whenNot}
           </div>
@@ -308,7 +308,7 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
           padding: 24, textAlign: "center", marginTop: 36,
         }}>
           <PlayCircle size={30} color={color} style={{ marginBottom: 10 }} />
-          <p style={{ fontSize: 14.5, color: COLORS.dark, marginBottom: 14 }}>
+          <p style={{ fontSize: 17.5, color: COLORS.dark, marginBottom: 14 }}>
             Want to see {name.toLowerCase()} in action, step by step?
           </p>
           <button
@@ -316,7 +316,7 @@ function TopicDetail({ topicKey, content, onBack, setPage }) {
             style={{
               background: `linear-gradient(135deg, ${COLORS.primary}, #3b82f6)`,
               color: "#fff", padding: "10px 26px", borderRadius: 8,
-              fontSize: 14, fontWeight: 700,
+              fontSize: 17, fontWeight: 700,
             }}
           >
             Try the Visualizer →
@@ -338,7 +338,7 @@ function Section({ title, children }) {
 
 const thStyle = {
   textAlign: "left", padding: "10px 14px", background: COLORS.lightGray,
-  border: `1px solid ${COLORS.border}`, fontWeight: 700, color: COLORS.dark, fontSize: 13,
+  border: `1px solid ${COLORS.border}`, fontWeight: 700, color: COLORS.dark, fontSize: 17.5,
 };
 
 const tdStyle = {

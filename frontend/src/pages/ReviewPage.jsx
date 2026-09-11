@@ -3,7 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import apiFetch from "../lib/api";
 
-const COLORS = { primary: "#6366f1", bg: "#f9fafb", border: "#e5e7eb", dark: "#1f2937", gray: "#6b7280" };
+const COLORS = { primary: "var(--c-primary)", bg: "var(--c-bg)", border: "var(--c-border)", dark: "var(--c-dark)", gray: "var(--c-gray)" };
 
 export default function ReviewPage() {
   const [prompt, setPrompt] = useState("");
@@ -38,18 +38,18 @@ export default function ReviewPage() {
   };
 
   return (
-    <div style={{ padding: "48px 24px", maxWidth: 820, margin: "0 auto" }}>
-      <h1 style={{ fontSize: 32, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>AI Code Review</h1>
+    <div style={{ padding: "48px 24px", maxWidth: 1100, margin: "0 auto" }}>
+      <h1 style={{ fontSize: 35, fontWeight: 800, color: COLORS.dark, marginBottom: 6 }}>AI Code Review</h1>
       <p style={{ color: COLORS.gray, marginBottom: 28 }}>
         Describe or paste code — e.g. "Review this JavaScript function for bugs: function add(a,b){"{"}return a+b{"}"}"
       </p>
 
-      <div style={{ background: "#fff", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 20 }}>
+      <div style={{ background: "var(--c-white)", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 20 }}>
         <textarea
           rows={10}
           spellCheck={false}
           style={{
-            width: "100%", fontFamily: "'Fira Code', monospace", fontSize: 14.5, lineHeight: 1.6,
+            width: "100%", fontFamily: "'Fira Code', monospace", fontSize: 17.5, lineHeight: 1.6,
             padding: 14, borderRadius: 10, border: `1px solid ${COLORS.border}`, background: "#0f172a",
             color: "#e2e8f0", resize: "vertical",
           }}
@@ -62,7 +62,7 @@ export default function ReviewPage() {
           disabled={loading}
           style={{
             marginTop: 14, padding: "10px 24px", borderRadius: 8, border: "none",
-            background: COLORS.primary, color: "#fff", fontWeight: 700, cursor: loading ? "wait" : "pointer",
+            background: COLORS.primary, color: "var(--c-white)", fontWeight: 700, cursor: loading ? "wait" : "pointer",
           }}
         >
           {loading ? "Reviewing…" : "Get Review"}
@@ -76,17 +76,17 @@ export default function ReviewPage() {
       )}
 
       {result && (
-        <div style={{ marginTop: 24, background: "#fff", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 24 }}>
+        <div style={{ marginTop: 24, background: "var(--c-white)", border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: 24 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
             <span style={{
-              fontSize: 12, fontWeight: 700, padding: "4px 10px", borderRadius: 999,
+              fontSize: 16.5, fontWeight: 700, padding: "4px 10px", borderRadius: 999,
               background: "#eef2ff", color: COLORS.primary, textTransform: "uppercase",
             }}>
               {result.extension}
             </span>
             <button onClick={handleCopy} style={{
               padding: "5px 12px", borderRadius: 6, border: `1px solid ${COLORS.border}`,
-              background: "#fff", fontSize: 13.5, fontWeight: 600, cursor: "pointer",
+              background: "var(--c-white)", fontSize: 16.5, fontWeight: 600, cursor: "pointer",
             }}>
               {copied ? "Copied ✓" : "Copy"}
             </button>
@@ -105,7 +105,7 @@ function ReviewBody({ text }) {
   return (
     <div
       style={{
-        fontSize: 16,
+        fontSize: 17.5,
         lineHeight: 1.75,
         color: COLORS.dark,
         fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -114,8 +114,8 @@ function ReviewBody({ text }) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h1: (props) => <h1 style={{ fontSize: 22, fontWeight: 800, margin: "18px 0 10px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
-          h2: (props) => <h2 style={{ fontSize: 19, fontWeight: 800, margin: "18px 0 10px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
+          h1: (props) => <h1 style={{ fontSize: 26, fontWeight: 800, margin: "18px 0 10px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
+          h2: (props) => <h2 style={{ fontSize: 21, fontWeight: 800, margin: "18px 0 10px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
           h3: (props) => <h3 style={{ fontSize: 16.5, fontWeight: 700, margin: "16px 0 8px", fontFamily: "'Plus Jakarta Sans', sans-serif" }} {...props} />,
           p: (props) => <p style={{ margin: "10px 0" }} {...props} />,
           strong: (props) => <strong style={{ fontWeight: 700, color: COLORS.dark }} {...props} />,
@@ -138,7 +138,7 @@ function ReviewBody({ text }) {
                   padding: 14,
                   borderRadius: 10,
                   fontFamily: "'Fira Code', monospace",
-                  fontSize: 13,
+                  fontSize: 17.5,
                   overflowX: "auto",
                   margin: "12px 0",
                 }}
@@ -148,7 +148,7 @@ function ReviewBody({ text }) {
             ) : (
               <code
                 style={{
-                  background: "#f1f5f9",
+                  background: "var(--c-light-gray)",
                   color: "#c026d3",
                   padding: "2px 6px",
                   borderRadius: 5,
@@ -171,7 +171,7 @@ function ReviewBody({ text }) {
               style={{
                 border: `1px solid ${COLORS.border}`,
                 padding: "8px 12px",
-                background: "#f9fafb",
+                background: "var(--c-bg)",
                 textAlign: "left",
                 fontWeight: 700,
                 fontFamily: "'Plus Jakarta Sans', sans-serif",

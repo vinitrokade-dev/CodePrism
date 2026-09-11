@@ -31,6 +31,8 @@ import {
   PlayCircle,
   AlertTriangle,
   ArrowRight,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 // =========================================================================
@@ -57,21 +59,21 @@ const apiCall = async (endpoint, method = "GET", body = null) => {
 // THEME CONFIGURATION
 // =========================================================================
 const THEME = {
-  primary: "#6366f1",
-  primaryLight: "#818cf8",
-  bg: "#f9fafb",
-  white: "#ffffff",
-  lightGray: "#f3f4f6",
-  dark: "#1f2937",
-  gray: "#6b7280",
-  lightText: "#9ca3af",
+  primary: "var(--c-primary)",
+  primaryLight: "var(--c-primary-light)",
+  bg: "var(--c-bg)",
+  white: "var(--c-white)",
+  lightGray: "var(--c-light-gray)",
+  dark: "var(--c-dark)",
+  gray: "var(--c-gray)",
+  lightText: "var(--c-light-text)",
   purple: "#7c3aed",
   blue: "#3b82f6",
   pink: "#ec4899",
   green: "#10b981",
   orange: "#f59e0b",
   red: "#ef4444",
-  border: "#e5e7eb",
+  border: "var(--c-border)",
 };
 
 // =========================================================================
@@ -81,14 +83,39 @@ const GlobalStyles = () => (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
 
+    :root {
+      --c-primary: #6366f1;
+      --c-primary-light: #818cf8;
+      --c-bg: #f9fafb;
+      --c-white: #ffffff;
+      --c-light-gray: #f3f4f6;
+      --c-dark: #1f2937;
+      --c-gray: #6b7280;
+      --c-light-text: #9ca3af;
+      --c-border: #e5e7eb;
+    }
+
+    [data-theme="dark"] {
+      --c-primary: #818cf8;
+      --c-primary-light: #a5b4fc;
+      --c-bg: #0f172a;
+      --c-white: #1e293b;
+      --c-light-gray: #273449;
+      --c-dark: #f1f5f9;
+      --c-gray: #94a3b8;
+      --c-light-text: #64748b;
+      --c-border: #334155;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-size: 17px; }
     body {
-      background: ${THEME.bg};
-      color: ${THEME.dark};
+      background: var(--c-bg);
+      color: var(--c-dark);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       line-height: 1.65;
       overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
     }
     h1, h2, h3, h4, h5, h6 { font-weight: 800; line-height: 1.15; }
     button {
@@ -174,7 +201,7 @@ const GlobalStyles = () => (
 // =========================================================================
 // NAVBAR
 // =========================================================================
-const Navbar = ({ page, setPage, user, onLogout }) => {
+const Navbar = ({ page, setPage, user, onLogout, darkMode, onToggleDarkMode }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -251,6 +278,22 @@ const Navbar = ({ page, setPage, user, onLogout }) => {
               }}
             />
           </div>
+
+          <button
+            onClick={onToggleDarkMode}
+            aria-label="Toggle dark mode"
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "8px",
+              background: THEME.lightGray,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {darkMode ? <Sun size={18} color={THEME.gray} /> : <Moon size={18} color={THEME.gray} />}
+          </button>
 
           <button style={{
             width: "36px",
@@ -514,7 +557,7 @@ const HomePage = ({ setPage, onSelectTopic }) => {
             <div className="hero-right" style={{ animation: "slideInRight 0.6s ease" }}>
               <div style={{ animation: "float 3s ease-in-out infinite", maxWidth: "420px", width: "100%" }}>
                 <img
-                  src="/src/assets/codeprism_1408x1008.png"
+                  src="/src/assets/codeprism_1408x1008-removebg-preview.png"
                   alt="Developer working at laptop"
                   style={{ width: "100%", height: "auto", display: "block" }}
                 />
@@ -1204,10 +1247,18 @@ const DashboardPage = ({ user, setUser }) => {
 const App = () => {
   const [page, setPage] = useState(() => sessionStorage.getItem("cp_current_page") || "home");
   const [learnTopic, setLearnTopic] = useState(null);
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("cp_dark_mode") === "true");
 
   useEffect(() => {
     sessionStorage.setItem("cp_current_page", page);
   }, [page]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
+    localStorage.setItem("cp_dark_mode", darkMode ? "true" : "false");
+  }, [darkMode]);
+
+  const toggleDarkMode = () => setDarkMode((d) => !d);
 
   const [user, setUser] = useState(() => {
     try {
@@ -1229,7 +1280,7 @@ const App = () => {
   return (
     <>
       <GlobalStyles />
-      <Navbar page={page} setPage={setPage} user={user} onLogout={onLogout} />
+      <Navbar page={page} setPage={setPage} user={user} onLogout={onLogout} darkMode={darkMode} onToggleDarkMode={toggleDarkMode} />
       {page === "home" && <HomePage setPage={setPage} onSelectTopic={(key) => { setLearnTopic(key); setPage("learn"); }} />}
       {page === "login" && <AuthPage type="login" setPage={setPage} onAuth={onAuth} />}
       {page === "signup" && <AuthPage type="signup" setPage={setPage} onAuth={onAuth} />}
