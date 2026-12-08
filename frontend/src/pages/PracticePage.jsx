@@ -1,15 +1,44 @@
 import React, { useState } from "react";
-import { BarChart2, Link2, Layers, ListOrdered, TreePine, Share2, ArrowLeft, Play } from "lucide-react";
+import {
+  BarChart2, Type, Layers, ListOrdered, Link2, TreePine, Share2,
+  RotateCcw, Hash, Grid3x3, ArrowLeft, Play,
+} from "lucide-react";
 import practiceProblems from "../lib/practiceProblems";
 import apiFetch from "../lib/api";
 
 const COLORS = { primary: "var(--c-primary)", bg: "var(--c-bg)", border: "var(--c-border)", dark: "var(--c-dark)", gray: "var(--c-gray)" };
 const DIFFICULTY_COLOR = { Easy: "#10b981", Medium: "#f59e0b", Hard: "#ef4444" };
 
-const CATEGORY_ICON = { Arrays: BarChart2, "Linked Lists": Link2, Stacks: Layers, Queues: ListOrdered, Trees: TreePine, Graphs: Share2 };
-const CATEGORY_COLOR = { Arrays: "#7c3aed", "Linked Lists": "#10b981", Stacks: "#6366f1", Queues: "#f59e0b", Trees: "#10b981", Graphs: "#3b82f6" };
+const CATEGORY_ICON = {
+  Arrays: BarChart2,
+  Strings: Type,
+  Stacks: Layers,
+  Queues: ListOrdered,
+  "Linked Lists": Link2,
+  Trees: TreePine,
+  Graphs: Share2,
+  Recursion: RotateCcw,
+  Hashing: Hash,
+  "Dynamic Programming": Grid3x3,
+};
 
-const CATEGORIES = ["All", "Arrays", "Linked Lists", "Stacks", "Queues", "Trees", "Graphs"];
+const CATEGORY_COLOR = {
+  Arrays: "#7c3aed",
+  Strings: "#ec4899",
+  Stacks: "#6366f1",
+  Queues: "#f59e0b",
+  "Linked Lists": "#10b981",
+  Trees: "#059669",
+  Graphs: "#3b82f6",
+  Recursion: "#f97316",
+  Hashing: "#14b8a6",
+  "Dynamic Programming": "#d946ef",
+};
+
+const CATEGORIES = [
+  "All", "Arrays", "Strings", "Stacks", "Queues", "Linked Lists",
+  "Trees", "Graphs", "Recursion", "Hashing", "Dynamic Programming",
+];
 
 export default function PracticePage({ setPage }) {
   const [filter, setFilter] = useState("All");
@@ -65,7 +94,7 @@ export default function PracticePage({ setPage }) {
               }}
             >
               <div style={{ width: 40, height: 40, borderRadius: 10, background: `${color}15`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <Icon size={20} color={color} strokeWidth={1.75} />
+                {Icon && <Icon size={20} color={color} strokeWidth={1.75} />}
               </div>
 
               <div style={{ flex: 1, minWidth: 220 }}>

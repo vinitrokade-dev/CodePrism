@@ -5,6 +5,9 @@
 // HomePage so clicking a homepage card jumps straight to the right topic.
 // =========================================================================
 
+// Place the provided diagram at: front end/src/assets/array-importance.png
+import arrayImportanceImg from "../assets/Array importance.png";
+
 const learnContent = {
   arrays: {
     name: "Arrays",
@@ -39,8 +42,19 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
         <text x="${55 + i * 90}" y="116" font-size="10" fill="#9ca3af" text-anchor="middle">addr 0x${(100 + i * 4).toString(16)}</text>
       `).join("")}
     </svg>`,
-    definition:
-      "An array is a linear collection of elements stored in contiguous memory locations, where each element can be accessed directly using its index. Because memory is allocated in one continuous block, arrays offer constant-time access to any element but are less flexible when it comes to resizing or inserting elements in the middle.",
+    definition: [
+      "An array is a linear collection of elements stored in contiguous memory locations.",
+      "Each element can be accessed directly using its index — no need to traverse from the start.",
+      "Because memory is one continuous block, the address of any element can be computed instantly: base address + (index × element size).",
+      "This gives constant-time, O(1), access to any position in the array.",
+      "The trade-off: resizing the array or inserting/deleting in the middle is less flexible, since it can require shifting elements or reallocating memory.",
+    ],
+    extraDiagrams: [
+      {
+        caption: "Why arrays matter — one array vs. many separate variables",
+        html: `<img src="${arrayImportanceImg}" alt="Importance of Array" style="width:100%;max-width:520px;border-radius:10px"/>`,
+      },
+    ],
     complexity: [
       { op: "Access", time: "O(1)", note: "Direct index lookup" },
       { op: "Search", time: "O(n)", note: "Linear scan (unsorted)" },
@@ -532,6 +546,14 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   strings: {
     name: "Strings",
     color: "#ec4899",
+    diagramSvg: `<svg viewBox="0 0 380 110" style="width:100%;max-width:380px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">STRING = ARRAY OF CHARACTERS</text>
+      ${["H", "E", "L", "L", "O"].map((c, i) => `
+        <rect x="${20 + i * 65}" y="35" width="55" height="50" rx="6" fill="#ec489915" stroke="#ec4899" stroke-width="1.5"/>
+        <text x="${47 + i * 65}" y="66" font-size="18" font-weight="700" text-anchor="middle" fill="#1f2937">${c}</text>
+        <text x="${47 + i * 65}" y="100" font-size="11" fill="#6b7280" text-anchor="middle">${i}</text>
+      `).join("")}
+    </svg>`,
     definition:
       "A string is a sequence of characters, typically stored as an array of characters under the hood. Strings are technically not a separate primitive data structure in most languages — they're built on arrays — but they deserve dedicated study because of the unique pattern-matching and manipulation problems they generate, especially in text processing and interview settings.",
     complexity: [
@@ -572,6 +594,21 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   hashing: {
     name: "Hashing",
     color: "#8b5cf6",
+    diagramSvg: `<svg viewBox="0 0 380 160" style="width:100%;max-width:380px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">HASH FUNCTION → BUCKET</text>
+      <rect x="20" y="35" width="90" height="36" rx="6" fill="#8b5cf615" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="65" y="58" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">"apple"</text>
+      <line x1="110" y1="53" x2="150" y2="53" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arrH)"/>
+      <rect x="150" y="35" width="70" height="36" rx="6" fill="#8b5cf625" stroke="#8b5cf6" stroke-width="1.5"/>
+      <text x="185" y="58" font-size="12" font-weight="700" text-anchor="middle" fill="#1f2937">hash()</text>
+      <line x1="220" y1="53" x2="260" y2="53" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arrH)"/>
+      <text x="270" y="58" font-size="13" fill="#1f2937">→ bucket 2</text>
+      ${[0, 1, 2, 3, 4].map(i => `
+        <rect x="${20 + i * 66}" y="95" width="56" height="40" rx="6" fill="${i === 2 ? '#8b5cf625' : '#8b5cf610'}" stroke="#8b5cf6" stroke-width="1.5"/>
+        <text x="${48 + i * 66}" y="119" font-size="12" text-anchor="middle" fill="#6b7280">${i}</text>
+      `).join("")}
+      <defs><marker id="arrH" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b5cf6"/></marker></defs>
+    </svg>`,
     definition:
       "Hashing is a technique that maps data (keys) to fixed-size values (hash codes) via a hash function, allowing near-constant-time lookup, insertion, and deletion. It's the foundation behind hash tables, hash maps, and hash sets — arguably the single most useful tool for turning an O(n) search into an O(1) one.",
     complexity: [
@@ -610,6 +647,14 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   recursion: {
     name: "Recursion",
     color: "#0ea5e9",
+    diagramSvg: `<svg viewBox="0 0 300 220" style="width:100%;max-width:300px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">CALL STACK</text>
+      ${["factorial(3)", "factorial(2)", "factorial(1)"].map((label, i) => `
+        <rect x="40" y="${35 + i * 45}" width="220" height="36" rx="6" fill="#0ea5e915" stroke="#0ea5e9" stroke-width="1.5"/>
+        <text x="150" y="${58 + i * 45}" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">${label}</text>
+      `).join("")}
+      <text x="150" y="190" font-size="11" fill="#6b7280" text-anchor="middle">base case reached → unwinds back up, multiplying</text>
+    </svg>`,
     definition:
       "Recursion is a technique where a function calls itself to solve smaller instances of the same problem, until it reaches a base case that can be answered directly. Every recursive call is pushed onto the call stack, and results are combined as calls return — making recursion a natural implicit stack.",
     complexity: [
@@ -647,6 +692,24 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   backtracking: {
     name: "Backtracking",
     color: "#d946ef",
+    diagramSvg: `<svg viewBox="0 0 300 180" style="width:100%;max-width:300px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">CHOOSE → EXPLORE → UN-CHOOSE</text>
+      <line x1="150" y1="45" x2="90" y2="100" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="150" y1="45" x2="210" y2="100" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="210" y1="100" x2="180" y2="150" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="210" y1="100" x2="240" y2="150" stroke="#d1d5db" stroke-width="1.5"/>
+      <circle cx="150" cy="35" r="20" fill="#d946ef15" stroke="#d946ef" stroke-width="1.5"/>
+      <text x="150" y="40" font-size="11" font-weight="700" text-anchor="middle" fill="#1f2937">start</text>
+      <circle cx="90" cy="100" r="20" fill="#d946ef15" stroke="#d946ef" stroke-width="1.5"/>
+      <text x="90" y="105" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2937">✓</text>
+      <circle cx="210" cy="100" r="20" fill="#d946ef15" stroke="#d946ef" stroke-width="1.5"/>
+      <text x="210" y="105" font-size="11" font-weight="700" text-anchor="middle" fill="#1f2937">try</text>
+      <circle cx="180" cy="155" r="18" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+      <text x="180" y="160" font-size="14" font-weight="700" text-anchor="middle" fill="#ef4444">✗</text>
+      <circle cx="240" cy="155" r="18" fill="#d946ef15" stroke="#d946ef" stroke-width="1.5"/>
+      <text x="240" y="160" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2937">✓</text>
+      <text x="180" y="180" font-size="9" fill="#ef4444" text-anchor="middle">pruned branch</text>
+    </svg>`,
     definition:
       "Backtracking is a refinement of recursion used to solve constraint-satisfaction problems by incrementally building candidates, and abandoning ('backtracking' from) a candidate as soon as it's determined it cannot lead to a valid solution. It systematically explores a state-space tree using the pattern: choose → explore → un-choose.",
     complexity: [
@@ -681,6 +744,20 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   bst: {
     name: "Binary Search Tree (BST)",
     color: "#16a34a",
+    diagramSvg: `<svg viewBox="0 0 300 180" style="width:100%;max-width:300px">
+      <text x="10" y="20" font-size="12" fill="#6b7280" font-weight="700">LEFT &lt; NODE &lt; RIGHT</text>
+      <line x1="150" y1="45" x2="90" y2="100" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="150" y1="45" x2="210" y2="100" stroke="#d1d5db" stroke-width="1.5"/>
+      <circle cx="150" cy="35" r="22" fill="#16a34a15" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="150" y="40" font-size="14" font-weight="700" text-anchor="middle" fill="#1f2937">30</text>
+      <circle cx="90" cy="100" r="20" fill="#16a34a15" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="90" y="105" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">15</text>
+      <circle cx="210" cy="100" r="20" fill="#16a34a15" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="210" y="105" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">45</text>
+      <text x="110" y="75" font-size="12" fill="#16a34a" font-weight="700">&lt;</text>
+      <text x="185" y="75" font-size="12" fill="#16a34a" font-weight="700">&gt;</text>
+      <text x="150" y="160" font-size="11" fill="#6b7280" text-anchor="middle">In-order traversal: 15, 30, 45 (sorted)</text>
+    </svg>`,
     definition:
       "A Binary Search Tree is a binary tree where every node follows the BST property: all values in the left subtree are smaller than the node, and all values in the right subtree are larger. This ordering enables efficient search, insertion, and deletion, and an in-order traversal always yields values in sorted order.",
     complexity: [
@@ -721,6 +798,22 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   heap: {
     name: "Heap / Priority Queue",
     color: "#f97316",
+    diagramSvg: `<svg viewBox="0 0 320 210" style="width:100%;max-width:320px">
+      <text x="10" y="16" font-size="12" fill="#6b7280" font-weight="700">MIN-HEAP (array-backed)</text>
+      <line x1="160" y1="40" x2="100" y2="90" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="160" y1="40" x2="220" y2="90" stroke="#d1d5db" stroke-width="1.5"/>
+      <circle cx="160" cy="32" r="20" fill="#f9731615" stroke="#f97316" stroke-width="1.5"/>
+      <text x="160" y="37" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">2</text>
+      <circle cx="100" cy="95" r="20" fill="#f9731615" stroke="#f97316" stroke-width="1.5"/>
+      <text x="100" y="100" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">5</text>
+      <circle cx="220" cy="95" r="20" fill="#f9731615" stroke="#f97316" stroke-width="1.5"/>
+      <text x="220" y="100" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">8</text>
+      ${[2, 5, 8].map((v, i) => `
+        <rect x="${40 + i * 90}" y="150" width="70" height="36" rx="6" fill="#f9731610" stroke="#f97316" stroke-width="1.5"/>
+        <text x="${75 + i * 90}" y="173" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">${v}</text>
+        <text x="${75 + i * 90}" y="200" font-size="10" fill="#6b7280" text-anchor="middle">index ${i}</text>
+      `).join("")}
+    </svg>`,
     definition:
       "A heap is a complete binary tree that satisfies the heap property: in a min-heap, every parent is smaller than or equal to its children (the smallest element is always at the root); in a max-heap, every parent is larger. Because a heap is always complete, it's typically stored efficiently as a plain array rather than with explicit node pointers. Heaps are the standard way to implement a priority queue.",
     complexity: [
@@ -760,6 +853,23 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   trie: {
     name: "Trie (Prefix Tree)",
     color: "#0891b2",
+    diagramSvg: `<svg viewBox="0 0 300 190" style="width:100%;max-width:300px">
+      <text x="10" y="16" font-size="12" fill="#6b7280" font-weight="700">"CAT" AND "CAR" SHARE PREFIX "CA"</text>
+      <line x1="60" y1="45" x2="60" y2="90" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="60" y1="90" x2="60" y2="135" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="60" y1="135" x2="30" y2="165" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="60" y1="135" x2="90" y2="165" stroke="#d1d5db" stroke-width="1.5"/>
+      <circle cx="60" cy="35" r="18" fill="#0891b215" stroke="#0891b2" stroke-width="1.5"/>
+      <text x="60" y="40" font-size="10" text-anchor="middle" fill="#1f2937">root</text>
+      <circle cx="60" cy="95" r="18" fill="#0891b215" stroke="#0891b2" stroke-width="1.5"/>
+      <text x="60" y="100" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">C</text>
+      <circle cx="60" cy="140" r="18" fill="#0891b215" stroke="#0891b2" stroke-width="1.5"/>
+      <text x="60" y="145" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">A</text>
+      <circle cx="30" cy="170" r="16" fill="#0891b225" stroke="#0891b2" stroke-width="1.5"/>
+      <text x="30" y="175" font-size="12" font-weight="700" text-anchor="middle" fill="#1f2937">T</text>
+      <circle cx="90" cy="170" r="16" fill="#0891b225" stroke="#0891b2" stroke-width="1.5"/>
+      <text x="90" y="175" font-size="12" font-weight="700" text-anchor="middle" fill="#1f2937">R</text>
+    </svg>`,
     definition:
       "A trie is a tree-based data structure specialized for storing and retrieving strings efficiently, especially by prefix. Each node represents a single character, and a path from the root to a node spells out a prefix. Nodes are marked to indicate the end of a complete word, allowing very fast prefix and whole-word lookups.",
     complexity: [
@@ -799,6 +909,26 @@ Say you have \`arr = [10, 20, 30]\` and you run \`arr.push(40)\`. If there's spa
   graph_algorithms: {
     name: "Graph Algorithms",
     color: "#2563eb",
+    diagramSvg: `<svg viewBox="0 0 300 190" style="width:100%;max-width:300px">
+      <text x="10" y="16" font-size="12" fill="#6b7280" font-weight="700">WEIGHTED SHORTEST PATH</text>
+      <line x1="60" y1="80" x2="150" y2="40" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="150" y1="40" x2="240" y2="80" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="60" y1="80" x2="150" y2="140" stroke="#d1d5db" stroke-width="1.5"/>
+      <line x1="150" y1="140" x2="240" y2="80" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="95" y="55" font-size="11" fill="#2563eb" font-weight="700">4</text>
+      <text x="200" y="55" font-size="11" fill="#2563eb" font-weight="700">3</text>
+      <text x="90" y="120" font-size="11" fill="#2563eb" font-weight="700">7</text>
+      <text x="200" y="120" font-size="11" fill="#2563eb" font-weight="700">2</text>
+      <circle cx="60" cy="80" r="20" fill="#2563eb15" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="60" y="85" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">A</text>
+      <circle cx="150" cy="40" r="20" fill="#2563eb15" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="150" y="45" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">B</text>
+      <circle cx="150" cy="140" r="20" fill="#2563eb15" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="150" y="145" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">C</text>
+      <circle cx="240" cy="80" r="20" fill="#2563eb15" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="240" y="85" font-size="13" font-weight="700" text-anchor="middle" fill="#1f2937">D</text>
+      <text x="150" y="175" font-size="10" fill="#6b7280" text-anchor="middle">Shortest A→D: A-B-D = 7 (vs A-C-D = 9)</text>
+    </svg>`,
     definition:
       "Beyond basic traversal (BFS/DFS), graphs support a rich family of algorithms for finding shortest paths, minimum connecting structures, and dependency orderings. These algorithms are essential for problems involving networks, maps, scheduling, and optimization — and are among the most frequently tested topics in technical interviews.",
     complexity: [

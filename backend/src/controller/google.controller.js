@@ -21,8 +21,7 @@ export const googleAuth = async (req, res) => {
     const payload = ticket.getPayload();
     const { email, name, picture, sub: googleId } = payload;
 
-    // Find existing user by email, or create a new one
-    let user = await User.findOne({ email });
+     let user = await User.findOne({ email });
 
     if (!user) {
       user = await User.create({
@@ -31,13 +30,13 @@ export const googleAuth = async (req, res) => {
         avatar: picture,
         googleId,
         authProvider: "google",
-        // no password needed for Google users
       });
-    } else if (!user.googleId) {
-      // Existing email/password account signing in with Google for the first time
-      user.googleId = googleId;
-      user.authProvider = user.authProvider || "google";
-      if (!user.avatar) user.avatar = picture;
+    } else {
+      if (!user.googleId) {
+        user.googleId = googleId;
+        user.authProvider = user.authProvider || "google";
+      }
+      if (!user.avatar && picture) user.avatar = picture;
       await user.save();
     }
 
@@ -54,6 +53,8 @@ const token = jwt.sign(
         name: user.name,
         email: user.email,
         avatar: user.avatar,
+        username: user.username,
+        bio: user.bio,
       },
     });
   } catch (err) {

@@ -201,6 +201,22 @@ const GlobalStyles = () => (
 // =========================================================================
 // NAVBAR
 // =========================================================================
+const Avatar = ({ user, size }) => {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [user?.avatar]);
+  if (user?.avatar && !failed) {
+    return (
+      <img
+        src={user.avatar}
+        alt={user.name}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        style={{ width: size, height: size, borderRadius: "50%", objectFit: "cover", display: "block" }}
+      />
+    );
+  }
+  return <span>{user?.name?.charAt(0).toUpperCase()}</span>;
+};
 const Navbar = ({ page, setPage, user, onLogout, darkMode, onToggleDarkMode }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -315,9 +331,9 @@ const Navbar = ({ page, setPage, user, onLogout, darkMode, onToggleDarkMode }) =
                   width: "40px",
                   height: "40px",
                   borderRadius: "50%",
-                  background: user.avatar
-                    ? `url(${user.avatar}) center/cover`
-                    : `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
+                  background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
+                  overflow: "hidden",
+                  padding: 0,
                   color: THEME.white,
                   fontWeight: "700",
                   fontSize: "16px",
@@ -326,7 +342,7 @@ const Navbar = ({ page, setPage, user, onLogout, darkMode, onToggleDarkMode }) =
                   justifyContent: "center",
                 }}
               >
-                {!user.avatar && user.name?.charAt(0).toUpperCase()}
+               <Avatar user={user} size={40} />
               </button>
 
               {userMenuOpen && (
@@ -461,7 +477,7 @@ const Navbar = ({ page, setPage, user, onLogout, darkMode, onToggleDarkMode }) =
 // =========================================================================
 // HOME PAGE
 // =========================================================================
-const HomePage = ({ setPage, onSelectTopic }) => {
+const HomePage = ({ setPage, onSelectTopic,user }) => {
   const dataStructures = [
     { key: "arrays", Icon: BarChart2, name: "Arrays", desc: "Linear collection of elements stored in contiguous memory.", color: THEME.purple },
     { key: "linked_lists", Icon: Link2, name: "Linked Lists", desc: "Elements connected in a sequence.", color: THEME.green },
@@ -651,7 +667,7 @@ const HomePage = ({ setPage, onSelectTopic }) => {
             Join thousands of developers mastering data structures and algorithms through interactive visualizations.
           </p>
           <button
-            onClick={() => setPage("login")}
+            onClick={() => setPage(user ? "dashboard":"login")}
             style={{
               background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
               color: THEME.white,
@@ -665,7 +681,7 @@ const HomePage = ({ setPage, onSelectTopic }) => {
               gap: "8px",
             }}
           >
-            Get Started Free <ArrowRight size={16} />
+            {user ? "Go to Dashboard" : "Get Started Free"} <ArrowRight size={16} />
           </button>
         </div>
       </section>
@@ -1008,6 +1024,7 @@ const DashboardPage = ({ user, setUser }) => {
                 ? `url(${user.avatar}) center/cover`
                 : `linear-gradient(135deg, ${THEME.primary}, ${THEME.blue})`,
               color: THEME.white,
+              overflow:"hidden",
               fontSize: "34px",
               fontWeight: "800",
               display: "flex",
@@ -1015,7 +1032,7 @@ const DashboardPage = ({ user, setUser }) => {
               justifyContent: "center",
               flexShrink: 0,
             }}>
-              {!user?.avatar && user?.name?.charAt(0).toUpperCase()}
+              <Avatar user={user} size={88} />
             </div>
 
             <div style={{ flex: 1, minWidth: "260px" }}>
@@ -1281,7 +1298,8 @@ const App = () => {
     <>
       <GlobalStyles />
       <Navbar page={page} setPage={setPage} user={user} onLogout={onLogout} darkMode={darkMode} onToggleDarkMode={toggleDarkMode} />
-      {page === "home" && <HomePage setPage={setPage} onSelectTopic={(key) => { setLearnTopic(key); setPage("learn"); }} />}
+      {page === "home" && <HomePage setPage={setPage} user={user} onSelectTopic={(key) => { setLearnTopic(key); setPage("learn"); }} />}
+      {page === "login" && <AuthPage type="login" setPage={setPage} onAuth={onAuth} />}
       {page === "login" && <AuthPage type="login" setPage={setPage} onAuth={onAuth} />}
       {page === "signup" && <AuthPage type="signup" setPage={setPage} onAuth={onAuth} />}
       {page === "review" && <ReviewPage user={user} setPage={setPage} />}
