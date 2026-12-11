@@ -695,7 +695,7 @@ const HomePage = ({ setPage, onSelectTopic,user }) => {
         fontSize: "14px",
       }}>
         <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
-          © 2026 CodePrism. Built with <Heart size={13} color={THEME.red} fill={THEME.red} /> for developers.
+          © 2026 CodePrism. Built for developers.
         </div>
       </footer>
     </div>
